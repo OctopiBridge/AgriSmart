@@ -1,0 +1,29 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Database files (local)
+database/*.db
+
+# Uploads and logs (local)
+uploads/
+logs/
+
+# Run script (local)
+run.sh
+
+# Environment variables (keep structure)
+.env.example
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo

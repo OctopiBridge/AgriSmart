@@ -1,0 +1,176 @@
+/* Greenish Theme - Smart Agriculture & Precision Farming */
+
+:root {
+    --primary-green: #2e7d32;
+    --secondary-green: #81c784;
+    --accent-green: #66bb6a;
+    --dark-green: #1b5e20;
+    --light-bg: #f8fff8;
+    --card-bg: #ffffff;
+    --text-primary: #2e2e2e;
+    --text-secondary: #5a5a5a;
+    --border-color: #e0e0e0;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, var(--light-bg) 0%, #ffffff 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--text-primary);
+}
+
+.login-container {
+    background: var(--card-bg);
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(46, 125, 50, 0.15);
+    overflow: hidden;
+    width: 100%;
+    max-width: 420px;
+}
+
+.main-header {
+    background: linear-gradient(135deg, var(--primary-green) 0%, var(--accent-green) 100%);
+    color: white;
+    text-align: center;
+    padding: 32px 24px 28px;
+}
+
+.logo {
+    font-size: 2.5rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.tagline {
+    font-size: 0.9rem;
+    font-weight: 300;
+    opacity: 0.95;
+    line-height: 1.4;
+}
+
+.login-form-container {
+    padding: 32px 28px;
+}
+
+.form-group {
+    margin-bottom: 24px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: #fafafa;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: var(--secondary-green);
+    background: #fff;
+}
+
+.form-group input::placeholder {
+    color: #9e9e9e;
+}
+
+.login-btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--primary-green) 0%, var(--dark-green) 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+}
+
+.login-btn:hover {
+    background: linear-gradient(135deg, var(--accent-green) 0%, var(--primary-green) 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(46, 125, 50, 0.25);
+}
+
+.login-btn:active {
+    transform: translateY(0);
+}
+
+.register-section {
+    text-align: center;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+.register-section p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.register-section a {
+    color: var(--primary-green);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+.register-section a:hover {
+    color: var(--dark-green);
+    text-decoration: underline;
+}
+
+/* Animation for page load */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.login-container {
+    animation: fadeInUp 0.5s ease-out;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+    .logo {
+        font-size: 2rem;
+    }
+    
+    .main-header {
+        padding: 24px 16px 20px;
+    }
+    
+    .login-form-container {
+        padding: 24px 16px;
+    }
+}
