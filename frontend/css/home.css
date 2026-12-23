@@ -178,6 +178,25 @@ body {
     transform: scale(0.6) rotate(-5deg);
 }
 
+.card .icon.switching {
+    animation: iconSwitch 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+}
+
+@keyframes iconSwitch {
+    0% {
+        opacity: 0;
+        transform: scale(0.8) rotate(10deg);
+    }
+    50% {
+        opacity: 0.8;
+        transform: scale(1.1) rotate(-3deg);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+    }
+}
+
 .card-overlay {
     position: absolute;
     top: 0;

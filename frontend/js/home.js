@@ -121,57 +121,43 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 1000);
     }
     
-    // Shuffle icons on a card
-    function shuffleIcons(config) {
+    // Track current icon index per card
+    const iconIndices = {
+        farmEnv: 0,
+        dashboard: 0,
+        sensorSim: 0
+    };
+    
+    // Switch to next icon immediately on mouse enter
+    function switchToNextIcon(config, cardType) {
         const icons = config.iconSelectors.map(sel => config.card.querySelector(sel));
         if (icons.some(i => !i)) return;
         
-        // Find current active icon
-        let currentIndex = icons.findIndex(icon => icon.classList.contains('active'));
-        if (currentIndex === -1) currentIndex = 0;
+        const currentIndex = iconIndices[cardType] || 0;
         
         // Remove active from current
         icons[currentIndex].classList.remove('active');
         icons[currentIndex].classList.add('fade-out');
         
-        // Get next icon (random but not current)
-        let nextIndex;
-        do {
-            nextIndex = Math.floor(Math.random() * icons.length);
-        } while (nextIndex === currentIndex && icons.length > 1);
+        // Get next icon in sequence (cycle through 0, 1, 2, 0, 1, 2...)
+        const nextIndex = (currentIndex + 1) % icons.length;
+        iconIndices[cardType] = nextIndex;
         
-        // Add shuffling animation
-        icons[nextIndex].classList.add('shuffling');
+        // Add switching animation
+        icons[nextIndex].classList.add('switching');
         
         // After animation completes
         setTimeout(() => {
-            icons[nextIndex].classList.remove('shuffling', 'fade-out');
+            icons[nextIndex].classList.remove('switching', 'fade-out');
             icons[nextIndex].classList.add('active');
             
             // Clean up other icons
             icons.forEach((icon, i) => {
                 if (i !== nextIndex) {
-                    icon.classList.remove('active', 'shuffling', 'fade-out');
+                    icon.classList.remove('active', 'switching', 'fade-out');
                 }
             });
-        }, 1500);
-    }
-    
-    // Start icon shuffle interval for a card
-    function startIconShuffle(config) {
-        if (iconIntervals[config]) return;
-        
-        iconIntervals[config] = setInterval(() => {
-            shuffleIcons(config);
-        }, 2000); // Change every 2 seconds
-    }
-    
-    // Stop icon shuffle interval
-    function stopIconShuffle(config) {
-        if (iconIntervals[config]) {
-            clearInterval(iconIntervals[config]);
-            delete iconIntervals[config];
-        }
+        }, 600);
     }
     
     // Handle mouse enter on card
@@ -201,13 +187,13 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 2000);
     }
     
-    // Handle icon container hover - shuffle icons
+    // Handle icon container hover - switch to next icon immediately
     function handleIconHover(cardType) {
         const config = cardConfigs[cardType];
         if (!config) return;
         
-        // Start icon shuffling
-        startIconShuffle(cardType);
+        // Switch to next icon immediately
+        switchToNextIcon(config, cardType);
     }
     
     // Check if mouse is hovering any card
@@ -226,14 +212,11 @@ document.addEventListener('DOMContentLoaded', function() {
         config.card.addEventListener('mouseenter', () => handleMouseEnter(cardType));
         config.card.addEventListener('mouseleave', () => handleMouseLeave(cardType));
         
-        // Icon container hover: shuffle icons
+        // Icon container hover: switch to next icon immediately
         const iconContainer = config.card.querySelector('.card-icon-container');
         if (iconContainer) {
             iconContainer.addEventListener('mouseenter', () => {
                 handleIconHover(cardType);
-            });
-            iconContainer.addEventListener('mouseleave', () => {
-                stopIconShuffle(cardType);
             });
         }
     });
