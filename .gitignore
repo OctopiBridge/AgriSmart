@@ -16,8 +16,11 @@ database/*.db
 uploads/
 logs/
 
-# Run script (local)
+# Run scripts (local)
 run.sh
+run_frontend.sh
+*.run.sh
+RUN
 
 # Environment variables (keep structure)
 .env.example

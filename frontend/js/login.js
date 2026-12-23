@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const showRegisterLink = document.getElementById('showRegisterLink');
     const showLoginLink = document.getElementById('showLoginLink');
     const feedbackMessage = document.getElementById('feedbackMessage');
+    const API_BASE_URL = (window.AGRISMART_CONFIG && window.AGRISMART_CONFIG.API_BASE_URL) || '';
     
     // Show feedback message
     function showFeedback(message, isSuccess = false) {
@@ -51,7 +52,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         
         try {
-            const response = await fetch('/api/login', {
+            const response = await fetch(API_BASE_URL + '/api/login', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -63,7 +64,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             if (data.success) {
                 localStorage.setItem('user', JSON.stringify(data.user));
-                window.location.href = '/home';
+                window.location.href = 'home.html';
             } else {
                 showFeedback(data.error || 'Login failed', false);
             }
@@ -93,7 +94,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         
         try {
-            const response = await fetch('/api/register', {
+            const response = await fetch(API_BASE_URL + '/api/register', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'

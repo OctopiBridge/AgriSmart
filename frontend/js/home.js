@@ -4,39 +4,39 @@ document.addEventListener('DOMContentLoaded', function () {
     'use strict';
 
     const backgroundContainer = document.querySelector('.background-container');
-    const DEFAULT_BACKGROUND = '/images/main-page-background1.jpg';
+    const DEFAULT_BACKGROUND = 'images/main-page-background1.jpg';
 
     // Card configurations: icons, background images and icon selectors
     const cardConfigs = {
         farmEnv: {
             card: document.getElementById('farmEnvCard'),
-            icons: ['/images/farm-env1.png', '/images/farm-env2.png', '/images/farm-env3.png'],
+            icons: ['images/farm-env1.png', 'images/farm-env2.png', 'images/farm-env3.png'],
             backgrounds: [
-                '/images/MainPageBackgrounds/FarmEnvirnoment/1.jpg',
-                '/images/MainPageBackgrounds/FarmEnvirnoment/2.jpg',
-                '/images/MainPageBackgrounds/FarmEnvirnoment/3.jpg',
-                '/images/MainPageBackgrounds/FarmEnvirnoment/4.jpg',
-                '/images/MainPageBackgrounds/FarmEnvirnoment/5.jpg'
+                'images/MainPageBackgrounds/FarmEnvirnoment/1.jpg',
+                'images/MainPageBackgrounds/FarmEnvirnoment/2.jpg',
+                'images/MainPageBackgrounds/FarmEnvirnoment/3.jpg',
+                'images/MainPageBackgrounds/FarmEnvirnoment/4.jpg',
+                'images/MainPageBackgrounds/FarmEnvirnoment/5.jpg'
             ]
         },
         dashboard: {
             card: document.getElementById('dashboardCard'),
             target: '/dashboard',
-            icons: ['/images/dashboard1.png', '/images/dashboard2.png', '/images/dashboard3.png'],
+            icons: ['images/dashboard1.png', 'images/dashboard2.png', 'images/dashboard3.png'],
             backgrounds: [
-                '/images/MainPageBackgrounds/Dashboard/1.jpg',
-                '/images/MainPageBackgrounds/Dashboard/2.jpg',
-                '/images/MainPageBackgrounds/Dashboard/3.jpg'
+                'images/MainPageBackgrounds/Dashboard/1.jpg',
+                'images/MainPageBackgrounds/Dashboard/2.jpg',
+                'images/MainPageBackgrounds/Dashboard/3.jpg'
             ]
         },
         sensorSim: {
             card: document.getElementById('sensorSimCard'),
-            icons: ['/images/sensorsimulator1.png', '/images/sensorsimulator2.png', '/images/sensorsimulator3.png'],
+            icons: ['images/sensorsimulator1.png', 'images/sensorsimulator2.png', 'images/sensorsimulator3.png'],
             backgrounds: [
-                '/images/MainPageBackgrounds/SensorSimulator/1.jpg',
-                '/images/MainPageBackgrounds/SensorSimulator/2.jpg',
-                '/images/MainPageBackgrounds/SensorSimulator/3.jpg',
-                '/images/MainPageBackgrounds/SensorSimulator/4.jpg'
+                'images/MainPageBackgrounds/SensorSimulator/1.jpg',
+                'images/MainPageBackgrounds/SensorSimulator/2.jpg',
+                'images/MainPageBackgrounds/SensorSimulator/3.jpg',
+                'images/MainPageBackgrounds/SensorSimulator/4.jpg'
             ]
         }
     };

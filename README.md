@@ -1,16 +1,22 @@
 # AgriSmart — Smart Agriculture & Precision Farming Management System
 
-A monolithic Flask-based web application for managing agricultural operations, farms, and precision farming data with an interactive 3D visualization dashboard.
+A full-stack web application for managing agricultural operations, farms, and precision farming data with an interactive farm overview dashboard.
+
+This project runs as **two separate servers**:
+
+- **Backend API server** (Flask) on port **5001** — handles the database and API requests.
+- **Frontend static server** on port **3000** — serves the HTML, CSS, JS, and images.
+
+The frontend sends API requests to the backend over HTTP. The two servers can run on the same machine or on different machines.
 
 ## 🌾 Features
 
-- **User Authentication** — Secure login/register system with session management
-- **Farm Management** — Create, view, and manage multiple farms with location and size tracking
-- **3D Farm Visualization** — Interactive Three.js-powered 3D farm view (`/home`)
-- **Responsive Dashboard** — Modern dashboard with sidebar navigation and real-time stats
-- **RESTful API** — JSON-based API endpoints for frontend integration
+- **User Authentication** — Login and register with SQLite storage
+- **Farm Management** — Database tables for farms and users
+- **Farm Overview Dashboard** — Interactive card view (`home.html`)
+- **Responsive Dashboard** — Dashboard with sidebar navigation (`dashboard.html`)
+- **RESTful API** — JSON API with CORS enabled for the frontend origin
 - **SQLite Database** — Lightweight, file-based database (zero-config)
-- **Static Asset Serving** — Built-in serving for HTML, CSS, JS, and images
 
 ---
 
@@ -18,23 +24,20 @@ A monolithic Flask-based web application for managing agricultural operations, f
 
 | Layer | Technology |
 |-------|------------|
-| Backend | Python 3.10+, Flask 3.x, Werkzeug 3.x |
+| Backend | Python 3.10+, Flask 3.x, Flask-CORS, Werkzeug 3.x |
 | Database | SQLite 3 (file-based) |
 | Frontend | Vanilla HTML5, CSS3, ES6+ JavaScript |
-| 3D Graphics | Three.js (via CDN) |
-| Icons | Font Awesome 6 (via CDN) |
-| Fonts | Inter (Google Fonts, via CDN) |
+| Icons | Google Material Symbols (via CDN) |
+| Fonts | Google Fonts (via CDN) |
 
 ---
 
 ## 📋 Prerequisites
 
-### All Platforms
-- **Python 3.10 or higher** (tested on 3.10–3.14)
+- **Python 3.10 or higher**
 - **pip** (Python package installer)
 - **Git** (for cloning)
 
-### Verify Installation
 ```bash
 python3 --version   # or: python --version on Windows
 pip --version       # or: pip3 --version
@@ -50,38 +53,25 @@ git clone <repository-url>
 cd AgriSmart
 ```
 
-### 2. Create & Activate Virtual Environment
-```bash
-python3 -m venv venv
-source venv/bin/activate
-```
 
-### 3. Install Dependencies
+### 2. Install Dependencies
 ```bash
 pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 4. Initialize Database & Run
+### 3. Start the Backend API Server (Terminal 1)
 ```bash
-# Option A: Using the run script (recommended)
-chmod +x run.sh
+chmod +x run.sh run_frontend.sh
 ./run.sh
-
-# Option B: Manual steps
-mkdir -p database uploads logs
-python -c "from app import init_db; init_db()"
-python app.py
 ```
 
-### 5. Access the Application
-Open your browser at: **http://localhost:5001**
+### 4. Start the Frontend Server (Terminal 2)
+```bash
+./run_frontend.sh
+```
 
-- **Login Page**: http://localhost:5001/login
-- **Dashboard**: http://localhost:5001/dashboard
-- **3D Farm View**: http://localhost:5001/home
 
----
 
 ## 🪟 Quick Start (Windows)
 
@@ -91,32 +81,14 @@ git clone <repository-url>
 cd AgriSmart
 ```
 
-### 2. Create & Activate Virtual Environment
 
-**Command Prompt (cmd.exe):**
-```cmd
-python -m venv venv
-venv\Scripts\activate.bat
-```
-
-**PowerShell:**
-```powershell
-python -m venv venv
-venv\Scripts\Activate.ps1
-```
-
-> **PowerShell Execution Policy**: If activation fails, run:
-> ```powershell
-> Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
-> ```
-
-### 3. Install Dependencies
+### 2. Install Dependencies
 ```cmd
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 4. Initialize Database & Run
+### 3. Start the Backend API Server (Terminal 1)
 
 **Command Prompt:**
 ```cmd
@@ -132,22 +104,33 @@ python -c "from app import init_db; init_db()"
 python app.py
 ```
 
-### 5. Access the Application
-Open your browser at: **http://localhost:5001**
+### 4. Start the Frontend Server (Terminal 2)
+
+**Command Prompt:**
+```cmd
+cd frontend
+python -m http.server 3000
+```
+
+**PowerShell:**
+```powershell
+cd frontend
+python -m http.server 3000
+```
+
 
 ---
 
 ## 🖥 Running in Background / Production
 
-### Linux/macOS (systemd / nohup)
+### Backend (Linux/macOS)
 ```bash
-# Using nohup (simple)
+# Simple
 nohup python app.py > logs/app.log 2>&1 &
 
-# Using systemd (recommended for production)
-# Create /etc/systemd/system/agrismart.service:
+# systemd example: /etc/systemd/system/agrismart-backend.service
 # [Unit]
-# Description=AgriSmart Flask App
+# Description=AgriSmart Backend API
 # After=network.target
 #
 # [Service]
@@ -155,31 +138,29 @@ nohup python app.py > logs/app.log 2>&1 &
 # User=youruser
 # WorkingDirectory=/path/to/AgriSmart
 # Environment=PATH=/path/to/AgriSmart/venv/bin
+# Environment=CORS_ORIGINS=http://your-frontend-host:3000
 # ExecStart=/path/to/AgriSmart/venv/bin/python app.py
 # Restart=on-failure
 #
 # [Install]
 # WantedBy=multi-user.target
-
-# Then: sudo systemctl enable --now agrismart
+#
+# Then: sudo systemctl enable --now agrismart-backend
 ```
 
-### Windows (NSSM / Task Scheduler)
-1. **NSSM (Non-Sucking Service Manager)** — Install as Windows service:
-   ```cmd
-   nssm install AgriSmart
-   # Path: C:\path\to\AgriSmart\venv\Scripts\python.exe
-   # Arguments: app.py
-   # Startup directory: C:\path\to\AgriSmart
-   nssm start AgriSmart
-   ```
+### Frontend (Linux/macOS)
+Serve the `frontend/` folder with Nginx, Apache, or another static server.
+Do not use `python -m http.server` for public production hosting.
 
-2. **Task Scheduler** — Create a task that runs at startup:
-   - Program: `C:\path\to\AgriSmart\venv\Scripts\python.exe`
-   - Arguments: `app.py`
-   - Start in: `C:\path\to\AgriSmart`
+### Windows
+Use NSSM or Task Scheduler to run the backend:
+- Program: `C:\path\to\AgriSmart\venv\Scripts\python.exe`
+- Arguments: `app.py`
+- Start in: `C:\path\to\AgriSmart`
 
-> **Production Note**: For production deployments, use a proper WSGI server (Gunicorn, uWSGI) behind a reverse proxy (Nginx, Apache) with HTTPS termination.
+For the frontend, use IIS, Nginx, or another static server that points to the `frontend` folder.
+
+> **Production Note**: For production, run Flask with a WSGI server (Gunicorn, uWSGI) behind a reverse proxy (Nginx, Apache) with HTTPS.
 
 ---
 
@@ -187,52 +168,49 @@ nohup python app.py > logs/app.log 2>&1 &
 
 ```
 AgriSmart/
-├── app.py                 # Main Flask application (monolithic server)
-├── requirements.txt       # Python dependencies
-├── run.sh                 # Linux/macOS run script
-├── RUN                    # Shortcut script (source venv && ./run.sh)
-├── .env                   # Environment variables (local)
-├── .gitignore             # Git ignore rules
-├── LICENSE                # MIT License
-├── README.md              # This file
-├── database/              # SQLite database (auto-created)
+├── app.py                     # Backend Flask API server (API only)
+├── requirements.txt           # Python dependencies
+├── run.sh                     # Start backend API server (Linux/macOS)
+├── run_frontend.sh            # Start frontend static server (Linux/macOS)
+├── RUN                        # Shortcut script (source venv && ./run.sh)
+├── .env                       # Environment variables (local, git-ignored)
+├── .gitignore                 # Git ignore rules
+├── LICENSE                    # MIT License
+├── README.md                  # This file
+├── database/                  # SQLite database (auto-created)
 │   └── app.db
-├── uploads/               # File uploads (auto-created)
-├── logs/                  # Application logs (auto-created)
-├── images/                # Static images
-├── frontend/              # Frontend assets
-│   ├── login.html         # Login page
-│   ├── dashboard.html     # Main dashboard
-│   ├── home.html          # 3D Farm visualization
+├── uploads/                   # File uploads (auto-created)
+├── logs/                      # Application logs (auto-created)
+├── frontend/                  # Frontend server root (static files)
+│   ├── login.html             # Login page
+│   ├── dashboard.html         # Main dashboard
+│   ├── home.html              # 3D Farm visualization
 │   ├── css/
-│   │   ├── common.css     # Shared styles
-│   │   ├── login.css      # Login page styles
-│   │   └── home.css       # 3D view styles
+│   │   ├── common.css         # Shared styles
+│   │   ├── login.css          # Login page styles
+│   │   └── home.css           # 3D view styles
 │   ├── js/
-│   │   ├── common.js      # Shared utilities
-│   │   ├── login.js       # Login logic
-│   │   └── home.js        # Three.js 3D logic
+│   │   ├── config.js          # Backend API URL setting
+│   │   ├── common.js          # Shared utilities
+│   │   ├── login.js           # Login logic (calls backend API)
+│   │   └── home.js            # 3D view logic
+│   ├── images/                # Static images (served by frontend)
 │   └── common/
-│       ├── header.html    # Header partial
-│       ├── sidebar.html   # Sidebar navigation
-│       └── footer.html    # Footer partial
-└── venv/                  # Virtual environment (git-ignored)
+│       ├── header.html        # Header partial
+│       ├── sidebar.html       # Sidebar navigation
+│       └── footer.html        # Footer partial
+└── venv/                      # Virtual environment (git-ignored)
 ```
 
 ---
 
-## 🔌 API Endpoints
+## 🔌 API Endpoints (Backend)
+
+The backend serves only JSON API routes. It does not serve frontend pages.
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| `GET` | `/` | Redirects to login page |
-| `GET` | `/login` | Login page |
-| `GET` | `/dashboard` | Main dashboard |
-| `GET` | `/home` | 3D Farm visualization |
-| `GET` | `/common/<path>` | Shared HTML partials |
-| `GET` | `/css/<path>` | Stylesheets |
-| `GET` | `/js/<path>` | JavaScript files |
-| `GET` | `/images/<path>` | Image assets |
+| `GET` | `/health` | Health check |
 | `POST` | `/api/login` | User authentication |
 | `POST` | `/api/register` | User registration |
 
@@ -252,80 +230,25 @@ curl -X POST http://localhost:5001/api/register \
   -d '{"username": "newuser", "password": "securepass", "email": "user@example.com"}'
 ```
 
----
 
-## ⚙️ Environment Variables (`.env`)
-
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `FLASK_APP` | `app.py` | Flask application entry point |
-| `FLASK_ENV` | `development` | Flask environment (`development`/`production`) |
-| `SECRET_KEY` | `your-secret-key-change-in-production` | Session/CSRF secret (change in prod!) |
-| `DATABASE_URL` | `sqlite:///database/app.db` | SQLAlchemy-style database URL |
-
-> **Security**: Never commit `.env` to version control. The `.gitignore` excludes it by default.
-
----
-
-## 🐛 Troubleshooting
-
-### Port 5001 Already in Use
-```bash
-# Linux/macOS: Find and kill process
-lsof -ti:5001 | xargs kill -9
-
-# Windows (PowerShell):
-Get-Process -Id (Get-NetTCPConnection -LocalPort 5001).OwningProcess | Stop-Process -Force
-```
-
-### ModuleNotFoundError: No module named 'flask'
-```bash
-# Ensure virtual environment is activated, then:
-pip install -r requirements.txt
-```
-
-### Database Errors
-```bash
-# Reinitialize database (destroys data!)
-rm -rf database/app.db
-mkdir -p database
-python -c "from app import init_db; init_db()"
-```
-
-### Permission Denied (run.sh)
-```bash
-chmod +x run.sh
-```
-
-### PowerShell Script Execution Disabled
-```powershell
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
-```
-
-### Static Files Not Loading
-- Ensure you're running from the project root directory
-- Check that `frontend/` folder exists with all subdirectories
-
----
 
 ## 🧪 Development
 
-### Running with Auto-reload (Debug Mode)
-The default `app.py` runs with `debug=True`, enabling auto-reload on code changes.
+### Backend Auto-reload
+`app.py` runs with `debug=True`, so the backend reloads when Python code changes.
 
 ### Adding New API Endpoints
 Edit `app.py` and follow the existing pattern:
 ```python
 @app.route('/api/your-endpoint', methods=['GET', 'POST'])
 def your_endpoint():
-    # Your logic here
     return jsonify({'success': True, 'data': ...})
 ```
 
 ### Frontend Development
-- Edit files in `frontend/` directly
-- Changes to HTML/CSS/JS are served immediately (no build step)
-- Browser cache may need clearing (Ctrl+Shift+R / Cmd+Shift+R)
+- Edit files in `frontend/` directly.
+- Refresh the browser to see changes (no build step).
+- Clear the browser cache if needed (Ctrl+Shift+R / Cmd+Shift+R).
 
 ---
 

@@ -1,18 +1,22 @@
 #!/usr/bin/env python3
 """
 Smart Agriculture & Precision Farming Management System
-Monolithic Flask Server
+Backend API Server (Flask)
 """
 
 import os
 import sqlite3
-from flask import Flask, send_file, request, jsonify
+from flask import Flask, request, jsonify
+from flask_cors import CORS
 
 app = Flask(__name__)
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 DATABASE = os.path.join(BASE_DIR, 'database', 'app.db')
-FRONTEND_DIR = os.path.join(BASE_DIR, 'frontend')
+
+# Allow the frontend (running on a different server/origin) to call this API.
+CORS_ORIGINS = os.environ.get('CORS_ORIGINS', '*')
+CORS(app, resources={r'/api/*': {'origins': CORS_ORIGINS.split(',')}})
 
 
 def get_db_connection():
@@ -27,7 +31,7 @@ def init_db():
     os.makedirs(os.path.dirname(DATABASE), exist_ok=True)
     conn = get_db_connection()
     cursor = conn.cursor()
-    
+
     # Create users table
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS users (
@@ -38,7 +42,7 @@ def init_db():
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     ''')
-    
+
     # Create farms table
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS farms (
@@ -51,60 +55,15 @@ def init_db():
             FOREIGN KEY (user_id) REFERENCES users (id)
         )
     ''')
-    
+
     conn.commit()
     conn.close()
 
 
-@app.route('/')
-def index():
-    """Serve the login page as the root."""
-    return send_file(os.path.join(FRONTEND_DIR, 'login.html'))
-
-
-@app.route('/login')
-@app.route('/login.html')
-def login():
-    """Serve the login page."""
-    return send_file(os.path.join(FRONTEND_DIR, 'login.html'))
-
-
-@app.route('/dashboard')
-@app.route('/dashboard.html')
-def dashboard():
-    """Serve the main dashboard page."""
-    return send_file(os.path.join(FRONTEND_DIR, 'dashboard.html'))
-
-
-@app.route('/home')
-@app.route('/home.html')
-def home():
-    """Serve the home (3D Farm) page."""
-    return send_file(os.path.join(FRONTEND_DIR, 'home.html'))
-
-
-@app.route('/common/<path:filename>')
-def serve_common(filename):
-    """Serve shared HTML layout partials."""
-    return send_file(os.path.join(FRONTEND_DIR, 'common', filename))
-
-
-@app.route('/css/<path:filename>')
-def serve_css(filename):
-    """Serve CSS files."""
-    return send_file(os.path.join(FRONTEND_DIR, 'css', filename))
-
-
-@app.route('/js/<path:filename>')
-def serve_js(filename):
-    """Serve JS files."""
-    return send_file(os.path.join(FRONTEND_DIR, 'js', filename))
-
-
-@app.route('/images/<path:filename>')
-def serve_images(filename):
-    """Serve image files."""
-    return send_file(os.path.join(BASE_DIR, 'images', filename))
+@app.route('/health')
+def health():
+    """Health check endpoint."""
+    return jsonify({'status': 'ok'})
 
 
 @app.route('/api/login', methods=['POST'])
@@ -116,13 +75,13 @@ def api_login():
 
     if not username or not password:
         return jsonify({'success': False, 'error': 'Username and password are required'}), 400
-    
+
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute('SELECT * FROM users WHERE username = ? AND password = ?', (username, password))
     user = cursor.fetchone()
     conn.close()
-    
+
     if user:
         safe_user = dict(user)
         safe_user.pop('password', None)
@@ -141,7 +100,7 @@ def api_register():
 
     if not username or not password or not email:
         return jsonify({'success': False, 'error': 'Username, password and email are required'}), 400
-    
+
     conn = get_db_connection()
     try:
         cursor = conn.cursor()
@@ -163,15 +122,15 @@ if __name__ == '__main__':
     os.makedirs(os.path.join(BASE_DIR, 'database'), exist_ok=True)
     os.makedirs(os.path.join(BASE_DIR, 'uploads'), exist_ok=True)
     os.makedirs(os.path.join(BASE_DIR, 'logs'), exist_ok=True)
-    
+
     # Initialize database
     init_db()
-    
+
     # Configure app for development
-    app.config['SECRET_KEY'] = 'your-secret-key-change-in-production'
-    
-    # Run the monolithic server
-    print("Starting Smart Agriculture & Precision Farming Management System...")
-    print("Server running at http://localhost:5001")
-    print("Login page available at http://localhost:5001/login")
-    app.run(host='0.0.0.0', port=5001, debug=True)
+    app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'your-secret-key-change-in-production')
+
+    # Run the backend API server
+    port = int(os.environ.get('BACKEND_PORT', '5001'))
+    print("Starting AgriSmart Backend API Server...")
+    print(f"API running at http://localhost:{port}/api")
+    app.run(host='0.0.0.0', port=port, debug=True)
