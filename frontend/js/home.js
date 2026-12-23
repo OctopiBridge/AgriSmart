@@ -201,6 +201,15 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 2000);
     }
     
+    // Handle icon container hover - shuffle icons
+    function handleIconHover(cardType) {
+        const config = cardConfigs[cardType];
+        if (!config) return;
+        
+        // Start icon shuffling
+        startIconShuffle(cardType);
+    }
+    
     // Check if mouse is hovering any card
     function isHoveringAnyCard() {
         return farmEnvCard.matches(':hover') || 
@@ -213,8 +222,20 @@ document.addEventListener('DOMContentLoaded', function() {
         const config = cardConfigs[cardType];
         if (!config.card) return;
         
+        // Card hover: change background
         config.card.addEventListener('mouseenter', () => handleMouseEnter(cardType));
         config.card.addEventListener('mouseleave', () => handleMouseLeave(cardType));
+        
+        // Icon container hover: shuffle icons
+        const iconContainer = config.card.querySelector('.card-icon-container');
+        if (iconContainer) {
+            iconContainer.addEventListener('mouseenter', () => {
+                handleIconHover(cardType);
+            });
+            iconContainer.addEventListener('mouseleave', () => {
+                stopIconShuffle(cardType);
+            });
+        }
     });
     
     // Add 3D tilt effect on mouse move
