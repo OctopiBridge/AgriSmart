@@ -1,2 +1,2 @@
 # AgriSmart
-A smart agriculture and precision farming management system
+A smart agriculture and precision farming management system..
