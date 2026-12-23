@@ -2,7 +2,41 @@
 
 document.addEventListener('DOMContentLoaded', function() {
     const loginForm = document.getElementById('loginForm');
-    const showRegister = document.getElementById('showRegister');
+    const registerForm = document.getElementById('registerForm');
+    const loginToggle = document.getElementById('loginToggle');
+    const registerToggle = document.getElementById('registerToggle');
+    const showRegisterLink = document.getElementById('showRegisterLink');
+    const showLoginLink = document.getElementById('showLoginLink');
+    const feedbackMessage = document.getElementById('feedbackMessage');
+    
+    // Show feedback message
+    function showFeedback(message, isSuccess = false) {
+        feedbackMessage.textContent = message;
+        feedbackMessage.className = 'feedback-message show ' + (isSuccess ? 'success' : 'error');
+        setTimeout(() => {
+            feedbackMessage.className = 'feedback-message';
+        }, 4000);
+    }
+    
+    // Toggle to registration view
+    function showRegisterView() {
+        loginForm.classList.remove('active');
+        loginForm.classList.add('inactive');
+        registerForm.classList.remove('inactive');
+        registerForm.classList.add('active');
+        loginToggle.classList.add('hidden');
+        registerToggle.classList.remove('hidden');
+    }
+    
+    // Toggle to login view
+    function showLoginView() {
+        loginForm.classList.remove('inactive');
+        loginForm.classList.add('active');
+        registerForm.classList.remove('active');
+        registerForm.classList.add('inactive');
+        registerToggle.classList.add('hidden');
+        loginToggle.classList.remove('hidden');
+    }
     
     // Handle login form submission
     loginForm.addEventListener('submit', async function(e) {
@@ -12,7 +46,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const password = document.getElementById('password').value.trim();
         
         if (!username || !password) {
-            alert('Please fill in all fields');
+            showFeedback('Please fill in all fields', false);
             return;
         }
         
@@ -28,27 +62,35 @@ document.addEventListener('DOMContentLoaded', function() {
             const data = await response.json();
             
             if (data.success) {
-                // Store user info and redirect
                 localStorage.setItem('user', JSON.stringify(data.user));
                 window.location.href = '/dashboard';
             } else {
-                alert(data.error || 'Login failed');
+                showFeedback(data.error || 'Login failed', false);
             }
         } catch (error) {
             console.error('Login error:', error);
-            alert('Network error. Please try again.');
+            showFeedback('Network error. Please try again.', false);
         }
     });
     
-    // Show registration form (toggle)
-    showRegister.addEventListener('click', async function(e) {
+    // Handle registration form submission
+    registerForm.addEventListener('submit', async function(e) {
         e.preventDefault();
         
-        const username = document.getElementById('username').value.trim();
-        const password = prompt('Enter password for registration:');
-        const email = prompt('Enter email:');
+        const username = document.getElementById('regUsername').value.trim();
+        const email = document.getElementById('regEmail').value.trim();
+        const password = document.getElementById('regPassword').value.trim();
+        const confirmPassword = document.getElementById('regConfirmPassword').value.trim();
         
-        if (!password) return;
+        if (!username || !email || !password || !confirmPassword) {
+            showFeedback('Please fill in all fields', false);
+            return;
+        }
+        
+        if (password !== confirmPassword) {
+            showFeedback('Passwords do not match', false);
+            return;
+        }
         
         try {
             const response = await fetch('/api/register', {
@@ -62,13 +104,29 @@ document.addEventListener('DOMContentLoaded', function() {
             const data = await response.json();
             
             if (data.success) {
-                alert('Registration successful! You can now login.');
+                showFeedback('Registration successful! Switching to login view.', true);
+                setTimeout(() => {
+                    showLoginView();
+                    // Clear registration form
+                    registerForm.reset();
+                }, 1500);
             } else {
-                alert(data.error || 'Registration failed');
+                showFeedback(data.error || 'Registration failed', false);
             }
         } catch (error) {
             console.error('Registration error:', error);
-            alert('Network error. Please try again.');
+            showFeedback('Network error. Please try again.', false);
         }
+    });
+    
+    // Toggle links
+    showRegisterLink.addEventListener('click', function(e) {
+        e.preventDefault();
+        showRegisterView();
+    });
+    
+    showLoginLink.addEventListener('click', function(e) {
+        e.preventDefault();
+        showLoginView();
     });
 });

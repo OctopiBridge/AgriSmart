@@ -14,7 +14,8 @@
         </header>
         
         <main class="login-form-container">
-            <form id="loginForm" class="login-form">
+            <!-- Login Form -->
+            <form id="loginForm" class="login-form active">
                 <div class="form-group">
                     <label for="username">Username</label>
                     <input type="text" id="username" name="username" required>
@@ -26,9 +27,35 @@
                 <button type="submit" class="login-btn">Login</button>
             </form>
             
-            <div class="register-section">
-                <p>Don't have an account? <a href="#" id="showRegister">Register</a></p>
+            <!-- Register Form (hidden by default) -->
+            <form id="registerForm" class="login-form inactive">
+                <div class="form-group">
+                    <label for="regUsername">Username</label>
+                    <input type="text" id="regUsername" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Email</label>
+                    <input type="email" id="regEmail" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Password</label>
+                    <input type="password" id="regPassword" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label for="regConfirmPassword">Confirm Password</label>
+                    <input type="password" id="regConfirmPassword" name="confirmPassword" required>
+                </div>
+                <button type="submit" class="login-btn">Register</button>
+            </form>
+            
+            <!-- Toggle Links -->
+            <div class="toggle-section">
+                <p id="loginToggle">Already have an account? <a href="#" id="showRegisterLink">Login</a></p>
+                <p id="registerToggle" class="hidden">Don't have an account? <a href="#" id="showLoginLink">Register</a></p>
             </div>
+            
+            <!-- Feedback Messages -->
+            <div id="feedbackMessage" class="feedback-message"></div>
         </main>
     </div>
 
