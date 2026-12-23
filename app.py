@@ -67,6 +67,12 @@ def login():
     return send_file(os.path.join(FRONTEND_DIR, 'login.html'))
 
 
+@app.route('/home')
+def home():
+    """Serve the home page."""
+    return send_file(os.path.join(FRONTEND_DIR, 'home.html'))
+
+
 @app.route('/css/<path:filename>')
 def serve_css(filename):
     """Serve CSS files."""
@@ -77,6 +83,12 @@ def serve_css(filename):
 def serve_js(filename):
     """Serve JS files."""
     return send_file(os.path.join(FRONTEND_DIR, 'js', filename))
+
+
+@app.route('/images/<path:filename>')
+def serve_images(filename):
+    """Serve image files."""
+    return send_file(os.path.join(BASE_DIR, 'images', filename))
 
 
 @app.route('/api/login', methods=['POST'])
