@@ -1,1 +1,39 @@
-/* Home page-specific styles */
+/* ==========================================================================
+   SmartAgri / AgriSmart — Home (3D Farm) Blank Page Styles
+   ========================================================================== */
+
+body.home-blank-page {
+    background-color: var(--color-surface);
+    min-height: 100vh;
+    position: relative;
+}
+
+.back-dashboard-btn {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    text-decoration: none;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-card);
+    transition: background-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.back-dashboard-btn:hover {
+    background-color: var(--color-primary-container);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-card-hover);
+}
+
+.back-dashboard-btn .material-symbols-outlined {
+    font-size: 18px;
+    color: var(--color-on-primary-container);
+}
