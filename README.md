@@ -345,10 +345,4 @@ This project is licensed under the MIT License — see the [LICENSE](LICENSE) fi
 
 ---
 
-## 📞 Support
-
-For issues, questions, or contributions, please open a GitHub Issue or contact the maintainers.
-
----
-
 **Happy Farming! 🌱**
