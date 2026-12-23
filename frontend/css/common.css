@@ -374,35 +374,6 @@ button {
     color: var(--color-on-primary-container);
 }
 
-.sidebar-sandbox-card {
-    background-color: rgba(45, 106, 79, 0.55);
-    border: 1px solid rgba(168, 231, 197, 0.22);
-    border-radius: 10px;
-    padding: 10px 12px;
-    color: var(--color-on-primary-container);
-}
-
-.sidebar-sandbox-title {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--color-on-primary);
-    margin-bottom: 3px;
-}
-
-.sidebar-sandbox-title .material-symbols-outlined {
-    font-size: 16px;
-    color: var(--color-on-primary-container);
-}
-
-.sidebar-sandbox-meta {
-    font-size: 0.72rem;
-    line-height: 1.4;
-    color: var(--color-on-primary-container);
-}
-
 /* Mobile Backdrop */
 .sidebar-backdrop {
     display: none;
@@ -421,10 +392,10 @@ button {
    Sticky Top Header (64px)
    -------------------------------------------------------------------------- */
 .app-header {
-    height: var(--header-height);
+    min-height: var(--header-height);
     background-color: var(--color-surface-card);
     border-bottom: 1px solid rgba(191, 201, 193, 0.75);
-    padding: 0 24px;
+    padding: 10px 24px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -464,14 +435,59 @@ button {
     border-color: var(--color-secondary);
 }
 
+.header-title-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 6px;
+}
+
 .header-system-name {
     font-family: var(--font-display);
-    font-size: 0.98rem;
+    font-size: 0.96rem;
     font-weight: 700;
     color: var(--color-text);
     letter-spacing: -0.01em;
     line-height: 1.25;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.header-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    line-height: 1.25;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.breadcrumb-link {
+    color: var(--color-secondary);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color var(--transition-fast);
+}
+
+.breadcrumb-link:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+}
+
+.breadcrumb-sep {
+    font-size: 14px;
+    color: var(--color-text-muted);
+    opacity: 0.7;
+    flex-shrink: 0;
+}
+
+.breadcrumb-current {
+    color: var(--color-text-muted);
+    font-weight: 600;
     overflow: hidden;
     text-overflow: ellipsis;
 }

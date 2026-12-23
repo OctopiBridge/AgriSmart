@@ -29,6 +29,30 @@
     }
 
     /**
+     * Update header breadcrumb based on active page key or data-breadcrumb attribute.
+     */
+    function updateBreadcrumb(pageKey) {
+        const currentEl = document.getElementById('breadcrumbCurrent');
+        if (!currentEl) return;
+
+        const customLabel = document.body.getAttribute('data-breadcrumb');
+        if (customLabel) {
+            currentEl.textContent = customLabel.trim();
+            return;
+        }
+
+        const normalized = String(pageKey || '').trim().toLowerCase();
+        const activeLink = document.querySelector(
+            `#appSidebar .sidebar-nav-link[data-page="${normalized}"] .sidebar-nav-label`
+        );
+        if (activeLink) {
+            currentEl.textContent = activeLink.textContent.trim();
+        } else if (normalized) {
+            currentEl.textContent = normalized.charAt(0).toUpperCase() + normalized.slice(1);
+        }
+    }
+
+    /**
      * Highlight the sidebar link matching the active page key.
      */
     function setActivePage(pageKey) {
@@ -45,6 +69,8 @@
                 link.removeAttribute('aria-current');
             }
         });
+
+        updateBreadcrumb(pageKey);
     }
 
     /**
