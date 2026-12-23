@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Agriculture &amp; Precision Farming Management System - Settings</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/settings.css">
+</head>
+<body data-active-page="settings">
+    <div class="app-shell">
+        <div id="sidebar-container"></div>
+        <div class="app-main-wrapper">
+            <div id="header-container"></div>
+            <main class="app-content">
+                <section class="dash-hero">
+                    <div><h1>Settings</h1><p>Configure demonstration thresholds and system preferences.</p></div>
+                    <span class="settings-admin-label"><span class="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span>Administrator Demo Preview</span>
+                </section>
+                <p class="settings-demo-callout"><strong>Frontend demonstration only.</strong> These controls are not secure role-based authorization and settings are saved only in this browser.</p>
+                <p class="settings-validation" id="settingsStorageNotice" role="alert" hidden></p>
+
+                <div class="settings-tabs" role="tablist" aria-label="Settings categories">
+                    <button type="button" role="tab" id="tabThresholds" aria-controls="panelThresholds" aria-selected="true" tabindex="0" data-tab="thresholds">Thresholds</button>
+                    <button type="button" role="tab" id="tabUsers" aria-controls="panelUsers" aria-selected="false" tabindex="-1" data-tab="users">Users</button>
+                    <button type="button" role="tab" id="tabSystem" aria-controls="panelSystem" aria-selected="false" tabindex="-1" data-tab="system">System</button>
+                </div>
+
+                <section id="panelThresholds" class="settings-panel" role="tabpanel" aria-labelledby="tabThresholds">
+                    <form id="thresholdForm">
+                        <article class="ui-card settings-scope-card">
+                            <div class="settings-section-title"><div><h2>Threshold scope</h2><p>Crop and field overrides are stored independently.</p></div><span class="settings-demo-tag">Demo scopes</span></div>
+                            <div class="settings-scope-controls">
+                                <label>Configure for<select id="scopeKind"><option value="defaults">Default</option><option value="crop">Crop Override</option><option value="field">Field Override</option><option value="sensors">Sensor Override</option></select></label>
+                                <label id="scopeTargetLabel" class="hidden">Select crop or field<select id="scopeTarget"></select></label>
+                            </div>
+                            <p class="settings-validation" id="scopeValidation" role="alert"></p>
+                            <p class="settings-scope-help" id="scopeHelp">The stated SRS defaults are shown below. Any values without an SRS default are explicitly labelled as demo examples.</p>
+                        </article>
+
+                        <div class="settings-grid">
+                            <article class="ui-card settings-group">
+                                <div class="settings-section-title"><div><h2>Soil Moisture</h2><p>Moisture percent thresholds</p></div><span class="settings-srs-tag">SRS defaults</span></div>
+                                <div class="settings-fields settings-fields-3">
+                                    <label>Critical threshold (%)<input type="number" name="soilCritical" min="0" max="100" step="1" value="20" required></label>
+                                    <label>Low threshold (%)<input type="number" name="soilLow" min="0" max="100" step="1" value="30" required></label>
+                                    <label>High threshold (%)<input type="number" name="soilHigh" min="0" max="100" step="1" value="90" required></label>
+                                </div>
+                                <p class="settings-explanation"><strong>Critical:</strong> 20% or below. <strong>Low:</strong> above 20% through 30%. <strong>Expected range:</strong> above 30% through 90%. <strong>High:</strong> above 90%.</p>
+                                <p class="settings-validation" data-error-for="soil"></p>
+                            </article>
+
+                            <article class="ui-card settings-group">
+                                <div class="settings-section-title"><div><h2>Soil Nutrients</h2><p>N, P, K ranges and pH</p></div><span class="settings-demo-tag">Demo example values</span></div>
+                                <div class="settings-fields settings-fields-2">
+                                    <label>N minimum (mg/kg demo unit)<input type="number" name="nMin" min="0" step="0.1" required></label><label>N maximum (mg/kg demo unit)<input type="number" name="nMax" min="0" step="0.1" required></label>
+                                    <label>P minimum (mg/kg demo unit)<input type="number" name="pMin" min="0" step="0.1" required></label><label>P maximum (mg/kg demo unit)<input type="number" name="pMax" min="0" step="0.1" required></label>
+                                    <label>K minimum (mg/kg demo unit)<input type="number" name="kMin" min="0" step="0.1" required></label><label>K maximum (mg/kg demo unit)<input type="number" name="kMax" min="0" step="0.1" required></label>
+                                    <label>pH minimum (demo range)<input type="number" name="phMin" min="0" max="14" step="0.1" required></label><label>pH maximum (demo range)<input type="number" name="phMax" min="0" max="14" step="0.1" required></label>
+                                </div><p class="settings-validation" data-error-for="nutrients"></p>
+                            </article>
+
+                            <article class="ui-card settings-group">
+                                <div class="settings-section-title"><div><h2>Air Temperature</h2><p>Temperature range in °C</p></div><span class="settings-srs-tag">SRS defaults</span></div>
+                                <div class="settings-fields settings-fields-2"><label>Low (°C)<input type="number" name="tempLow" step="0.1" required></label><label>High (°C)<input type="number" name="tempHigh" step="0.1" required></label></div><p class="settings-validation" data-error-for="temperature"></p>
+                            </article>
+
+                            <article class="ui-card settings-group">
+                                <div class="settings-section-title"><div><h2>Motion</h2><p>Repeated motion rule</p></div><span class="settings-srs-tag">SRS default</span></div>
+                                <div class="settings-fields settings-fields-2"><label>Motion count<input type="number" name="motionCount" min="1" step="1" required></label><label>Within (minutes)<input type="number" name="motionWindow" min="1" step="1" required></label></div>
+                            </article>
+
+                            <article class="ui-card settings-group">
+                                <div class="settings-section-title"><div><h2>Light</h2><p>Night window and lux threshold</p></div><span class="settings-demo-tag">Demo example values</span></div>
+                                <div class="settings-fields settings-fields-2"><label>Night lux below<input type="number" name="lightNightLux" min="0" step="1" required></label><label>Day lux below<input type="number" name="lightDayLux" min="0" step="1" required></label><label>Night starts<input type="time" name="nightStart" required></label><label>Night ends<input type="time" name="nightEnd" required></label></div><p class="settings-validation" data-error-for="light"></p>
+                            </article>
+
+                            <article class="ui-card settings-group">
+                                <div class="settings-section-title"><div><h2>Device availability</h2><p>Mark devices offline after this interval</p></div><span class="settings-demo-tag">Demo example value</span></div>
+                                <label class="settings-inline-field">Offline timeout (minutes)<input type="number" name="offlineTimeout" min="1" step="1" required></label>
+                            </article>
+                        </div>
+                        <div class="settings-actions"><button type="button" class="dash-btn settings-reset-btn" id="resetSettingsBtn">Reset to defaults</button><button type="submit" class="dash-btn" id="saveSettingsBtn">Save settings</button></div>
+                    </form>
+                </section>
+
+                <section id="panelUsers" class="settings-panel hidden" role="tabpanel" aria-labelledby="tabUsers" hidden>
+                    <article class="ui-card"><div class="settings-section-title"><div><h2>Demonstration users</h2><p>Fictional sample data for UI preview only. This does not create application accounts.</p></div><span class="settings-demo-tag">Fictional data</span></div>
+                        <div class="dash-table-wrap"><table class="dash-table settings-users-table"><thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Status</th></tr></thead><tbody id="demoUsersBody"></tbody></table></div>
+                    </article>
+                </section>
+
+                <section id="panelSystem" class="settings-panel hidden" role="tabpanel" aria-labelledby="tabSystem" hidden>
+                    <div class="settings-grid">
+                        <article class="ui-card settings-group"><div class="settings-section-title"><div><h2>Database status</h2><p>Project database connection state is not queried by this frontend preview.</p></div></div><span class="settings-system-value"><span class="settings-status-dot"></span>Demo display: backend-managed</span></article>
+                        <article class="ui-card settings-group"><div class="settings-section-title"><div><h2>Sensor simulator</h2><p>Local demonstration switch only.</p></div></div><label class="settings-switch"><span>Simulator enabled</span><input type="checkbox" id="simulatorSwitch"><span class="settings-switch-track" aria-hidden="true"></span></label></article>
+                        <article class="ui-card settings-group"><div class="settings-section-title"><div><h2>Application version</h2><p>Displayed version label from the current app shell.</p></div></div><span class="settings-version tabular-nums">v1.0.0</span></article>
+                    </div>
+                </section>
+            </main>
+            <div id="footer-container"></div>
+        </div>
+    </div>
+    <div class="settings-toast" id="settingsToast" role="status" aria-live="polite"></div>
+    <script src="js/common.js"></script>
+    <script src="js/settings.js"></script>
+</body>
+</html>
