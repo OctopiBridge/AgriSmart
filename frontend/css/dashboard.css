@@ -1,0 +1,277 @@
+/* ==========================================================================
+   AgriSmart — Dashboard Page Styles
+   ========================================================================== */
+
+.dash-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.dash-hero h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.dash-hero p {
+    margin-top: 4px;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+}
+
+.dash-section {
+    margin-bottom: 28px;
+    scroll-margin-top: calc(var(--header-height) + 16px);
+}
+
+.dash-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.dash-section-head h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.dash-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.dash-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.dash-kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.dash-kpi-label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+}
+
+.dash-kpi-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-secondary-container);
+    color: var(--color-primary);
+}
+
+.dash-kpi-icon.accent-water {
+    background-color: var(--color-water-bg);
+    color: var(--color-water);
+}
+
+.dash-kpi-icon.accent-earth {
+    background-color: var(--color-earth-bg);
+    color: var(--color-earth);
+}
+
+.dash-kpi-icon.accent-critical {
+    background-color: var(--color-status-critical-bg);
+    color: var(--color-status-critical);
+}
+
+.dash-kpi-value {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.dash-kpi-sub {
+    font-size: 0.76rem;
+    color: var(--color-text-muted);
+}
+
+.dash-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.dash-table-wrap {
+    overflow-x: auto;
+}
+
+.dash-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+.dash-table th,
+.dash-table td {
+    text-align: left;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--color-surface-subtle);
+    white-space: nowrap;
+}
+
+.dash-table th {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.dash-table tr:last-child td {
+    border-bottom: none;
+}
+
+.dash-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.dash-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface-subtle);
+    font-size: 0.85rem;
+}
+
+.dash-list-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.dash-list-main strong {
+    font-weight: 600;
+}
+
+.dash-list-main span {
+    font-size: 0.76rem;
+    color: var(--color-text-muted);
+}
+
+.dash-meter {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.dash-meter-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.dash-meter-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+}
+
+.dash-meter-top span:last-child {
+    font-family: var(--font-mono);
+    font-weight: 600;
+}
+
+.dash-meter-track {
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-subtle);
+    overflow: hidden;
+}
+
+.dash-meter-fill {
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-secondary);
+}
+
+.dash-meter-fill.accent-water {
+    background-color: var(--color-water);
+}
+
+.dash-meter-fill.accent-earth {
+    background-color: var(--color-earth);
+}
+
+.dash-settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--color-surface-subtle);
+    font-size: 0.88rem;
+}
+
+.dash-settings-row:last-of-type {
+    border-bottom: none;
+}
+
+.dash-settings-row span:first-child {
+    color: var(--color-text-muted);
+}
+
+.dash-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-secondary);
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.dash-btn:hover {
+    background-color: var(--color-primary-container);
+}
+
+.dash-btn .material-symbols-outlined {
+    font-size: 17px;
+    color: var(--color-on-primary-container);
+}
+
+@media (max-width: 1023px) {
+    .dash-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dash-grid-2 {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    .dash-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+}

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Smart Agriculture &amp; Precision Farming Management System - Dashboard</title>
     <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/dashboard.css">
 </head>
 <body data-active-page="dashboard">
     <div class="app-shell">
@@ -13,12 +14,260 @@
         <div class="app-main-wrapper">
             <div id="header-container"></div>
 
-            <main class="app-content"></main>
+            <main class="app-content">
+                <section class="dash-hero">
+                    <div>
+                        <h1>Dashboard Overview</h1>
+                        <p>Welcome back, <strong id="dashUserName">Farmer</strong>. Here is the current state of your farm.</p>
+                    </div>
+                    <a href="login.html" class="dash-btn" id="dashLogoutBtn">
+                        <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+                        <span>Logout</span>
+                    </a>
+                </section>
+
+                <!-- KPI cards -->
+                <section class="dash-section" id="overview">
+                    <div class="dash-kpi-grid">
+                        <article class="ui-card dash-kpi">
+                            <div class="dash-kpi-top">
+                                <span class="dash-kpi-label">Total Farms</span>
+                                <span class="dash-kpi-icon"><span class="material-symbols-outlined" aria-hidden="true">agriculture</span></span>
+                            </div>
+                            <div class="dash-kpi-value">3</div>
+                            <span class="dash-kpi-sub">12.4 ha monitored</span>
+                        </article>
+                        <article class="ui-card dash-kpi">
+                            <div class="dash-kpi-top">
+                                <span class="dash-kpi-label">Active Devices</span>
+                                <span class="dash-kpi-icon accent-water"><span class="material-symbols-outlined" aria-hidden="true">memory</span></span>
+                            </div>
+                            <div class="dash-kpi-value">24</div>
+                            <span class="dash-kpi-sub">22 online &middot; 2 offline</span>
+                        </article>
+                        <article class="ui-card dash-kpi">
+                            <div class="dash-kpi-top">
+                                <span class="dash-kpi-label">Active Alerts</span>
+                                <span class="dash-kpi-icon accent-critical"><span class="material-symbols-outlined" aria-hidden="true">notifications_active</span></span>
+                            </div>
+                            <div class="dash-kpi-value">3</div>
+                            <span class="dash-kpi-sub">1 critical &middot; 2 warnings</span>
+                        </article>
+                        <article class="ui-card dash-kpi">
+                            <div class="dash-kpi-top">
+                                <span class="dash-kpi-label">Avg Soil Moisture</span>
+                                <span class="dash-kpi-icon accent-earth"><span class="material-symbols-outlined" aria-hidden="true">water_drop</span></span>
+                            </div>
+                            <div class="dash-kpi-value">42%</div>
+                            <span class="dash-kpi-sub">Optimal range 35&ndash;60%</span>
+                        </article>
+                    </div>
+                </section>
+
+                <!-- Device Management -->
+                <section class="dash-section" id="devices">
+                    <div class="dash-section-head">
+                        <h2>Device Management</h2>
+                    </div>
+                    <article class="ui-card dash-table-wrap">
+                        <table class="dash-table">
+                            <thead>
+                                <tr>
+                                    <th>Device</th>
+                                    <th>Type</th>
+                                    <th>Farm</th>
+                                    <th>Battery</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Soil Sensor A1</td>
+                                    <td>Soil moisture</td>
+                                    <td>North Field</td>
+                                    <td class="tabular-nums">86%</td>
+                                    <td><span class="status-badge status-normal"><span class="material-symbols-outlined">check_circle</span>Online</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Weather Station B2</td>
+                                    <td>Weather</td>
+                                    <td>North Field</td>
+                                    <td class="tabular-nums">72%</td>
+                                    <td><span class="status-badge status-normal"><span class="material-symbols-outlined">check_circle</span>Online</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Irrigation Valve C3</td>
+                                    <td>Actuator</td>
+                                    <td>East Plot</td>
+                                    <td class="tabular-nums">54%</td>
+                                    <td><span class="status-badge status-warning"><span class="material-symbols-outlined">warning</span>Low battery</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Humidity Probe D4</td>
+                                    <td>Humidity</td>
+                                    <td>South Plot</td>
+                                    <td class="tabular-nums">--</td>
+                                    <td><span class="status-badge status-offline"><span class="material-symbols-outlined">cloud_off</span>Offline</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </article>
+                </section>
+
+                <!-- Event Processing -->
+                <section class="dash-section" id="events">
+                    <div class="dash-section-head">
+                        <h2>Event Processing</h2>
+                    </div>
+                    <article class="ui-card">
+                        <ul class="dash-list">
+                            <li>
+                                <div class="dash-list-main">
+                                    <strong>Soil moisture below threshold</strong>
+                                    <span>North Field &middot; Soil Sensor A1 &middot; 2 min ago</span>
+                                </div>
+                                <span class="status-badge status-critical"><span class="material-symbols-outlined">error</span>Critical</span>
+                            </li>
+                            <li>
+                                <div class="dash-list-main">
+                                    <strong>Irrigation valve battery low</strong>
+                                    <span>East Plot &middot; Irrigation Valve C3 &middot; 18 min ago</span>
+                                </div>
+                                <span class="status-badge status-warning"><span class="material-symbols-outlined">warning</span>Warning</span>
+                            </li>
+                            <li>
+                                <div class="dash-list-main">
+                                    <strong>Device disconnected</strong>
+                                    <span>South Plot &middot; Humidity Probe D4 &middot; 1 hr ago</span>
+                                </div>
+                                <span class="status-badge status-warning"><span class="material-symbols-outlined">warning</span>Warning</span>
+                            </li>
+                        </ul>
+                    </article>
+                </section>
+
+                <!-- Analytics -->
+                <section class="dash-section" id="analytics">
+                    <div class="dash-section-head">
+                        <h2>Analytics</h2>
+                    </div>
+                    <div class="dash-grid-2">
+                        <article class="ui-card dash-meter">
+                            <div class="dash-meter-row">
+                                <div class="dash-meter-top"><span>Crop health</span><span>92%</span></div>
+                                <div class="dash-meter-track"><div class="dash-meter-fill" style="width: 92%"></div></div>
+                            </div>
+                            <div class="dash-meter-row">
+                                <div class="dash-meter-top"><span>Yield forecast</span><span>78%</span></div>
+                                <div class="dash-meter-track"><div class="dash-meter-fill" style="width: 78%"></div></div>
+                            </div>
+                            <div class="dash-meter-row">
+                                <div class="dash-meter-top"><span>Water efficiency</span><span>64%</span></div>
+                                <div class="dash-meter-track"><div class="dash-meter-fill accent-water" style="width: 64%"></div></div>
+                            </div>
+                        </article>
+                        <article class="ui-card dash-meter">
+                            <div class="dash-meter-row">
+                                <div class="dash-meter-top"><span>Soil moisture</span><span>42%</span></div>
+                                <div class="dash-meter-track"><div class="dash-meter-fill accent-earth" style="width: 42%"></div></div>
+                            </div>
+                            <div class="dash-meter-row">
+                                <div class="dash-meter-top"><span>Temperature</span><span>28&deg;C</span></div>
+                                <div class="dash-meter-track"><div class="dash-meter-fill accent-earth" style="width: 56%"></div></div>
+                            </div>
+                            <div class="dash-meter-row">
+                                <div class="dash-meter-top"><span>Air humidity</span><span>71%</span></div>
+                                <div class="dash-meter-track"><div class="dash-meter-fill accent-water" style="width: 71%"></div></div>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+
+                <!-- Operations -->
+                <section class="dash-section" id="operations">
+                    <div class="dash-section-head">
+                        <h2>Operations</h2>
+                    </div>
+                    <article class="ui-card">
+                        <ul class="dash-list">
+                            <li>
+                                <div class="dash-list-main">
+                                    <strong>Irrigation &mdash; North Field</strong>
+                                    <span>Today, 06:00 &middot; 45 min cycle</span>
+                                </div>
+                                <span class="status-badge status-normal"><span class="material-symbols-outlined">check_circle</span>Done</span>
+                            </li>
+                            <li>
+                                <div class="dash-list-main">
+                                    <strong>Fertilizer &mdash; East Plot</strong>
+                                    <span>Tomorrow, 08:00</span>
+                                </div>
+                                <span class="status-badge accent-earth"><span class="material-symbols-outlined">schedule</span>Scheduled</span>
+                            </li>
+                            <li>
+                                <div class="dash-list-main">
+                                    <strong>Sensor maintenance &mdash; South Plot</strong>
+                                    <span>Replace Humidity Probe D4 battery</span>
+                                </div>
+                                <span class="status-badge status-warning"><span class="material-symbols-outlined">pending</span>Pending</span>
+                            </li>
+                        </ul>
+                    </article>
+                </section>
+
+                <!-- Sensor Simulator -->
+                <section class="dash-section" id="simulator">
+                    <div class="dash-section-head">
+                        <h2>Sensor Simulator</h2>
+                    </div>
+                    <article class="ui-card">
+                        <ul class="dash-list">
+                            <li>
+                                <div class="dash-list-main">
+                                    <strong>Simulated soil moisture</strong>
+                                    <span>North Field &middot; value 38%</span>
+                                </div>
+                                <span class="status-badge accent-water"><span class="material-symbols-outlined">sensors</span>Running</span>
+                            </li>
+                            <li>
+                                <div class="dash-list-main">
+                                    <strong>Simulated rainfall event</strong>
+                                    <span>East Plot &middot; 12 mm forecast</span>
+                                </div>
+                                <span class="status-badge accent-water"><span class="material-symbols-outlined">rainy</span>Queued</span>
+                            </li>
+                        </ul>
+                    </article>
+                </section>
+
+                <!-- Settings -->
+                <section class="dash-section" id="settings">
+                    <div class="dash-section-head">
+                        <h2>Settings</h2>
+                    </div>
+                    <article class="ui-card">
+                        <div class="dash-settings-row">
+                            <span>Username</span>
+                            <strong id="dashSettingsUsername">--</strong>
+                        </div>
+                        <div class="dash-settings-row">
+                            <span>Email</span>
+                            <strong id="dashSettingsEmail">--</strong>
+                        </div>
+                        <div class="dash-settings-row">
+                            <span>Backend API</span>
+                            <strong id="dashApiUrl">--</strong>
+                        </div>
+                    </article>
+                </section>
+            </main>
 
             <div id="footer-container"></div>
         </div>
     </div>
 
+    <script src="js/config.js"></script>
     <script src="js/common.js"></script>
+    <script src="js/dashboard.js"></script>
 </body>
 </html>

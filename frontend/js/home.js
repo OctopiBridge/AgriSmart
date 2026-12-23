@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', function () {
         },
         dashboard: {
             card: document.getElementById('dashboardCard'),
-            target: '/dashboard',
+            target: 'dashboard.html',
             icons: ['images/dashboard1.png', 'images/dashboard2.png', 'images/dashboard3.png'],
             backgrounds: [
                 'images/MainPageBackgrounds/Dashboard/1.jpg',

@@ -210,6 +210,57 @@
                 closeSidebar();
             }
         });
+
+        const signOutLink = document.getElementById('headerSignOut');
+        if (signOutLink) {
+            signOutLink.addEventListener('click', () => {
+                localStorage.removeItem('user');
+            });
+        }
+    }
+
+    /**
+     * Fill header profile info with the logged-in user from localStorage.
+     */
+    function applyLoggedInUser() {
+        let user = null;
+        try {
+            user = JSON.parse(localStorage.getItem('user') || 'null');
+        } catch (e) {
+            user = null;
+        }
+        if (!user || !user.username) return;
+
+        const name = String(user.username);
+        const initials = name.slice(0, 2).toUpperCase();
+
+        const nameEl = document.querySelector('.header-profile-name');
+        if (nameEl) nameEl.textContent = name;
+
+        const avatarEl = document.querySelector('.header-profile-avatar');
+        if (avatarEl) avatarEl.textContent = initials;
+
+        const dropdownNameEl = document.querySelector('.header-dropdown-header strong');
+        if (dropdownNameEl) dropdownNameEl.textContent = name;
+    }
+
+    /**
+     * Sidebar hash links: highlight the clicked section and clear stored user on logout.
+     */
+    function initSidebarNav() {
+        const sidebar = document.getElementById('appSidebar');
+        if (sidebar) {
+            sidebar.addEventListener('click', (event) => {
+                const navLink = event.target.closest('.sidebar-nav-link');
+                if (navLink) {
+                    setActivePage(navLink.getAttribute('data-page'));
+                }
+                const logoutLink = event.target.closest('.sidebar-logout-link');
+                if (logoutLink) {
+                    localStorage.removeItem('user');
+                }
+            });
+        }
     }
 
     /**
@@ -225,7 +276,9 @@
         ]);
 
         setActivePage(activePage);
+        applyLoggedInUser();
         initSidebarControls();
+        initSidebarNav();
         initProfileDropdown();
         startSriLankaClock();
 
