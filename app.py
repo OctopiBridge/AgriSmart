@@ -10,8 +10,8 @@ from flask import Flask, send_file, request, jsonify
 
 app = Flask(__name__)
 
-DATABASE = 'database/app.db'
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+DATABASE = os.path.join(BASE_DIR, 'database', 'app.db')
 FRONTEND_DIR = os.path.join(BASE_DIR, 'frontend')
 
 
@@ -24,6 +24,7 @@ def get_db_connection():
 
 def init_db():
     """Initialize the database with required tables."""
+    os.makedirs(os.path.dirname(DATABASE), exist_ok=True)
     conn = get_db_connection()
     cursor = conn.cursor()
     
@@ -109,9 +110,12 @@ def serve_images(filename):
 @app.route('/api/login', methods=['POST'])
 def api_login():
     """API endpoint for user login."""
-    data = request.get_json()
-    username = data.get('username', '')
-    password = data.get('password', '')
+    data = request.get_json(silent=True) or {}
+    username = str(data.get('username', '')).strip()
+    password = str(data.get('password', '')).strip()
+
+    if not username or not password:
+        return jsonify({'success': False, 'error': 'Username and password are required'}), 400
     
     conn = get_db_connection()
     cursor = conn.cursor()
@@ -120,7 +124,9 @@ def api_login():
     conn.close()
     
     if user:
-        return jsonify({'success': True, 'user': dict(user)}), 200
+        safe_user = dict(user)
+        safe_user.pop('password', None)
+        return jsonify({'success': True, 'user': safe_user}), 200
     else:
         return jsonify({'success': False, 'error': 'Invalid credentials'}), 401
 
@@ -128,13 +134,16 @@ def api_login():
 @app.route('/api/register', methods=['POST'])
 def api_register():
     """API endpoint for user registration."""
-    data = request.get_json()
-    username = data.get('username', '')
-    password = data.get('password', '')
-    email = data.get('email', '')
+    data = request.get_json(silent=True) or {}
+    username = str(data.get('username', '')).strip()
+    password = str(data.get('password', '')).strip()
+    email = str(data.get('email', '')).strip()
+
+    if not username or not password or not email:
+        return jsonify({'success': False, 'error': 'Username, password and email are required'}), 400
     
+    conn = get_db_connection()
     try:
-        conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute(
             'INSERT INTO users (username, password, email) VALUES (?, ?, ?)',
@@ -142,17 +151,18 @@ def api_register():
         )
         conn.commit()
         user_id = cursor.lastrowid
-        conn.close()
         return jsonify({'success': True, 'user_id': user_id}), 201
     except sqlite3.IntegrityError:
         return jsonify({'success': False, 'error': 'Username already exists'}), 409
+    finally:
+        conn.close()
 
 
 if __name__ == '__main__':
-    # Ensure database directory exists
-    os.makedirs('database', exist_ok=True)
-    os.makedirs('uploads', exist_ok=True)
-    os.makedirs('logs', exist_ok=True)
+    # Ensure required directories exist
+    os.makedirs(os.path.join(BASE_DIR, 'database'), exist_ok=True)
+    os.makedirs(os.path.join(BASE_DIR, 'uploads'), exist_ok=True)
+    os.makedirs(os.path.join(BASE_DIR, 'logs'), exist_ok=True)
     
     # Initialize database
     init_db()

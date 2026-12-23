@@ -1,339 +1,216 @@
-// AgriSmart Home Page - 3D Cards, Icon Shuffling & Background Animation
+// AgriSmart Home Page - 3D glass cards, icon shuffle & dynamic backgrounds
 
-document.addEventListener('DOMContentLoaded', function() {
-    // Card elements
-    const farmEnvCard = document.getElementById('farmEnvCard');
-    const dashboardCard = document.getElementById('dashboardCard');
-    const sensorSimCard = document.getElementById('sensorSimCard');
-    
-    // Background image element
-    const bgImage = document.getElementById('bg-image');
-    
-    // Icon configurations
+document.addEventListener('DOMContentLoaded', function () {
+    'use strict';
+
+    const backgroundContainer = document.querySelector('.background-container');
+    const DEFAULT_BACKGROUND = '/images/main-page-background1.jpg';
+
+    // Card configurations: icons, background images and icon selectors
     const cardConfigs = {
         farmEnv: {
-            card: farmEnvCard,
-            icons: [
-                '/images/farm-env1.png',
-                '/images/farm-env2.png',
-                '/images/farm-env3.png'
-            ],
+            card: document.getElementById('farmEnvCard'),
+            icons: ['/images/farm-env1.png', '/images/farm-env2.png', '/images/farm-env3.png'],
             backgrounds: [
                 '/images/MainPageBackgrounds/FarmEnvirnoment/1.jpg',
                 '/images/MainPageBackgrounds/FarmEnvirnoment/2.jpg',
                 '/images/MainPageBackgrounds/FarmEnvirnoment/3.jpg',
                 '/images/MainPageBackgrounds/FarmEnvirnoment/4.jpg',
                 '/images/MainPageBackgrounds/FarmEnvirnoment/5.jpg'
-            ],
-            iconSelectors: ['.icon-1-1', '.icon-1-2', '.icon-1-3']
+            ]
         },
         dashboard: {
-            card: dashboardCard,
-            icons: [
-                '/images/dashboard1.png',
-                '/images/dashboard2.png',
-                '/images/dashboard3.png'
-            ],
+            card: document.getElementById('dashboardCard'),
+            target: '/dashboard',
+            icons: ['/images/dashboard1.png', '/images/dashboard2.png', '/images/dashboard3.png'],
             backgrounds: [
                 '/images/MainPageBackgrounds/Dashboard/1.jpg',
                 '/images/MainPageBackgrounds/Dashboard/2.jpg',
                 '/images/MainPageBackgrounds/Dashboard/3.jpg'
-            ],
-            iconSelectors: ['.icon-2-1', '.icon-2-2', '.icon-2-3']
+            ]
         },
         sensorSim: {
-            card: sensorSimCard,
-            icons: [
-                '/images/sensorsimulator1.png',
-                '/images/sensorsimulator2.png',
-                '/images/sensorsimulator3.png'
-            ],
+            card: document.getElementById('sensorSimCard'),
+            icons: ['/images/sensorsimulator1.png', '/images/sensorsimulator2.png', '/images/sensorsimulator3.png'],
             backgrounds: [
                 '/images/MainPageBackgrounds/SensorSimulator/1.jpg',
                 '/images/MainPageBackgrounds/SensorSimulator/2.jpg',
                 '/images/MainPageBackgrounds/SensorSimulator/3.jpg',
                 '/images/MainPageBackgrounds/SensorSimulator/4.jpg'
-            ],
-            iconSelectors: ['.icon-3-1', '.icon-3-2', '.icon-3-3']
+            ]
         }
     };
-    
-    let currentBackground = '/images/main-page-background1.jpg';
-    let isTransitioning = false;
-    let iconIntervals = {};
-    
-    // Preload all images
-    function preloadImages(urls) {
-        urls.forEach(url => {
-            const img = new Image();
-            img.src = url;
-        });
+
+    const activeCards = Object.values(cardConfigs).filter((config) => config.card);
+    if (activeCards.length === 0) return;
+
+    let currentBackground = DEFAULT_BACKGROUND;
+    let resetTimer = null;
+
+    // Preload every image so transitions are smooth
+    const preloadUrls = [DEFAULT_BACKGROUND];
+    activeCards.forEach((config) => {
+        preloadUrls.push(...config.icons, ...config.backgrounds);
+    });
+    preloadUrls.forEach((url) => {
+        const img = new Image();
+        img.src = url;
+    });
+
+    // ----------------------------------------------------------------------
+    // Background crossfade
+    // ----------------------------------------------------------------------
+    if (backgroundContainer) {
+        const initialImg = document.getElementById('bg-image');
+        if (initialImg) initialImg.classList.add('is-active');
+
+        function changeBackground(newUrl) {
+            if (newUrl === currentBackground) return;
+            currentBackground = newUrl;
+
+            const currentLayer = backgroundContainer.querySelector('img.is-active');
+
+            const newImg = document.createElement('img');
+            newImg.src = newUrl;
+            newImg.alt = '';
+            newImg.setAttribute('aria-hidden', 'true');
+            backgroundContainer.appendChild(newImg);
+
+            // Force a reflow so the opacity transition always runs
+            void newImg.offsetWidth;
+            newImg.classList.add('is-active');
+
+            if (currentLayer) {
+                currentLayer.classList.remove('is-active');
+                const removeOld = () => currentLayer.remove();
+                currentLayer.addEventListener('transitionend', removeOld, { once: true });
+                setTimeout(removeOld, 1200); // fallback when transitionend does not fire
+            }
+        }
+
+        window._homeChangeBackground = changeBackground;
     }
-    
-    // Collect all image URLs for preloading
-    const allImages = [
-        '/images/main-page-background1.jpg',
-        ...cardConfigs.farmEnv.icons,
-        ...cardConfigs.farmEnv.backgrounds,
-        ...cardConfigs.dashboard.icons,
-        ...cardConfigs.dashboard.backgrounds,
-        ...cardConfigs.sensorSim.icons,
-        ...cardConfigs.sensorSim.backgrounds
-    ];
-    preloadImages(allImages);
-    
-    // Change background with smooth transition
-    function changeBackground(newBg) {
-        if (newBg === currentBackground) return;
-        
-        isTransitioning = true;
-        
-        // Create new image element for smooth transition
-        const newImg = document.createElement('img');
-        newImg.src = newBg;
-        newImg.style.cssText = `
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            opacity: 0;
-            transition: opacity 1s ease;
-        `;
-        
-        document.querySelector('.background-container').appendChild(newImg);
-        
-        // Fade in new image
-        requestAnimationFrame(() => {
-            newImg.style.opacity = '1';
-        });
-        
-        // Fade out old image and remove
-        const oldImg = bgImage;
-        oldImg.style.opacity = '0';
-        
-        setTimeout(() => {
-            oldImg.remove();
-            newImg.id = 'bg-image';
-            currentBackground = newBg;
-            isTransitioning = false;
-        }, 1000);
-    }
-    
-    // Track current icon index per card
-    const iconIndices = {
-        farmEnv: 0,
-        dashboard: 0,
-        sensorSim: 0
-    };
-    
-    // Switch to next icon immediately on mouse enter
-    function switchToNextIcon(config, cardType) {
-        const icons = config.iconSelectors.map(sel => config.card.querySelector(sel));
-        if (icons.some(i => !i)) return;
-        
-        const currentIndex = iconIndices[cardType] || 0;
-        
-        // Remove active from current
-        icons[currentIndex].classList.remove('active');
-        icons[currentIndex].classList.add('fade-out');
-        
-        // Get next icon in sequence (cycle through 0, 1, 2, 0, 1, 2...)
-        const nextIndex = (currentIndex + 1) % icons.length;
-        iconIndices[cardType] = nextIndex;
-        
-        // Add switching animation
-        icons[nextIndex].classList.add('switching');
-        
-        // After animation completes
-        setTimeout(() => {
-            icons[nextIndex].classList.remove('switching', 'fade-out');
-            icons[nextIndex].classList.add('active');
-            
-            // Clean up other icons
+
+    // ----------------------------------------------------------------------
+    // Icon switching (immediate on icon area hover)
+    // ----------------------------------------------------------------------
+    function initIconShuffle(cardType, config) {
+        const icons = Array.from(config.card.querySelectorAll('.card-icon-container .icon'));
+        const iconStage = config.card.querySelector('.card-icon-container');
+        if (icons.length === 0 || !iconStage) return;
+
+        let currentIndex = Math.max(0, icons.findIndex((icon) => icon.classList.contains('active')));
+
+        function showIcon(nextIndex) {
             icons.forEach((icon, i) => {
-                if (i !== nextIndex) {
-                    icon.classList.remove('active', 'switching', 'fade-out');
+                icon.classList.toggle('active', i === nextIndex);
+                icon.classList.remove('switching', 'fade-out');
+            });
+        }
+
+        iconStage.addEventListener('mouseenter', function () {
+            currentIndex = (currentIndex + 1) % icons.length;
+            showIcon(currentIndex);
+        });
+
+        // Open the linked page when a card has a target
+        if (config.target) {
+            icons.forEach(function (icon) {
+                icon.classList.add('is-link');
+                icon.addEventListener('click', function (event) {
+                    event.stopPropagation();
+                    window.location.href = config.target;
+                });
+            });
+            iconStage.classList.add('is-link');
+        }
+
+        // Keyboard support for cards
+        config.card.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                if (config.target) {
+                    window.location.href = config.target;
+                    return;
                 }
-            });
-        }, 600);
-    }
-    
-    // Handle mouse enter on card
-    function handleMouseEnter(cardType) {
-        const config = cardConfigs[cardType];
-        if (!config) return;
-        
-        // Change background
-        if (config.backgrounds.length > 0) {
-            const randomBg = config.backgrounds[Math.floor(Math.random() * config.backgrounds.length)];
-            changeBackground(randomBg);
-        }
-        
-        // Start icon shuffling
-        startIconShuffle(cardType);
-    }
-    
-    // Handle mouse leave on card
-    function handleMouseLeave(cardType) {
-        stopIconShuffle(cardType);
-        
-        // Reset to default background after delay
-        setTimeout(() => {
-            if (!isHoveringAnyCard()) {
-                changeBackground('/images/main-page-background1.jpg');
-            }
-        }, 2000);
-    }
-    
-    // Handle icon container hover - switch to next icon immediately
-    function handleIconHover(cardType) {
-        const config = cardConfigs[cardType];
-        if (!config) return;
-        
-        // Switch to next icon immediately
-        switchToNextIcon(config, cardType);
-    }
-    
-    // Check if mouse is hovering any card
-    function isHoveringAnyCard() {
-        return farmEnvCard.matches(':hover') || 
-               dashboardCard.matches(':hover') || 
-               sensorSimCard.matches(':hover');
-    }
-    
-    // Add event listeners to cards
-    Object.keys(cardConfigs).forEach(cardType => {
-        const config = cardConfigs[cardType];
-        if (!config.card) return;
-        
-        // Card hover: change background
-        config.card.addEventListener('mouseenter', () => handleMouseEnter(cardType));
-        config.card.addEventListener('mouseleave', () => handleMouseLeave(cardType));
-        
-        // Icon container hover: switch to next icon immediately
-        const iconContainer = config.card.querySelector('.card-icon-container');
-        if (iconContainer) {
-            iconContainer.addEventListener('mouseenter', () => {
-                handleIconHover(cardType);
-            });
-        }
-    });
-    
-    // Add 3D tilt effect on mouse move
-    function handleTilt(e, card) {
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        
-        const centerX = rect.width / 2;
-        const centerY = rect.height / 2;
-        
-        const rotateX = (y - centerY) / 15;
-        const rotateY = (centerX - x) / 15;
-        
-        card.style.transform = `
-            rotateX(${10 - rotateX}deg) 
-            rotateY(${-5 + rotateY}deg)
-        `;
-    }
-    
-    function resetTilt(card) {
-        card.style.transform = 'rotateX(10deg) rotateY(-5deg)';
-    }
-    
-    // Apply tilt effect
-    [farmEnvCard, dashboardCard, sensorSimCard].forEach(card => {
-        if (!card) return;
-        
-        card.addEventListener('mousemove', (e) => handleTilt(e, card));
-        card.addEventListener('mouseleave', () => resetTilt(card));
-    });
-    
-    // Initial animation - stagger card appearance
-    const cards = [farmEnvCard, dashboardCard, sensorSimCard].filter(c => c);
-    cards.forEach((card, index) => {
-        card.style.opacity = '0';
-        card.style.transform = 'rotateX(10deg) rotateY(-5deg) translateY(50px)';
-        
-        setTimeout(() => {
-            card.style.transition = 'all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
-            card.style.opacity = '1';
-            card.style.transform = 'rotateX(10deg) rotateY(-5deg) translateY(0)';
-        }, 200 + index * 150);
-    });
-    
-    // Scroll reveal for header
-    const header = document.querySelector('.home-header');
-    if (header) {
-        header.style.opacity = '0';
-        header.style.transform = 'translateY(-30px)';
-        
-        setTimeout(() => {
-            header.style.transition = 'all 1s ease';
-            header.style.opacity = '1';
-            header.style.transform = 'translateY(0)';
-        }, 100);
-    }
-    
-    // Particle effect on mouse move (optional enhancement)
-    function createParticle(x, y) {
-        const particle = document.createElement('div');
-        particle.style.cssText = `
-            position: fixed;
-            left: ${x}px;
-            top: ${y}px;
-            width: 6px;
-            height: 6px;
-            background: rgba(129, 199, 132, 0.6);
-            border-radius: 50%;
-            pointer-events: none;
-            z-index: 100;
-            animation: particleFade 1s ease-out forwards;
-        `;
-        
-        document.body.appendChild(particle);
-        
-        setTimeout(() => particle.remove(), 1000);
-    }
-    
-    // Add particle animation CSS
-    const style = document.createElement('style');
-    style.textContent = `
-        @keyframes particleFade {
-            0% { opacity: 1; transform: scale(1) translate(0, 0); }
-            100% { opacity: 0; transform: scale(0) translate(var(--tx), var(--ty)); }
-        }
-    `;
-    document.head.appendChild(style);
-    
-    // Optional: particles on card hover
-    cards.forEach(card => {
-        card.addEventListener('mousemove', (e) => {
-            if (Math.random() < 0.1) {
-                const tx = (Math.random() - 0.5) * 100;
-                const ty = (Math.random() - 0.5) * 100;
-                const particle = document.createElement('div');
-                particle.style.cssText = `
-                    position: fixed;
-                    left: ${e.clientX}px;
-                    top: ${e.clientY}px;
-                    width: 4px;
-                    height: 4px;
-                    background: var(--accent-green);
-                    border-radius: 50%;
-                    pointer-events: none;
-                    z-index: 100;
-                    --tx: ${tx}px;
-                    --ty: ${ty}px;
-                    animation: particleFade 0.8s ease-out forwards;
-                `;
-                document.body.appendChild(particle);
-                setTimeout(() => particle.remove(), 800);
+                const nextIndex = (currentIndex + 1) % icons.length;
+                currentIndex = nextIndex;
+                showIcon(currentIndex);
             }
         });
+    }
+
+    // ----------------------------------------------------------------------
+    // Card hover: random background + icon shuffle setup + 3D tilt
+    // ----------------------------------------------------------------------
+    function initCard(cardType, config) {
+        const { card } = config;
+
+        initIconShuffle(cardType, config);
+
+        card.addEventListener('mouseenter', function () {
+            if (resetTimer) {
+                clearTimeout(resetTimer);
+                resetTimer = null;
+            }
+            if (config.backgrounds.length > 0 && window._homeChangeBackground) {
+                const pick = config.backgrounds[Math.floor(Math.random() * config.backgrounds.length)];
+                window._homeChangeBackground(pick);
+            }
+        });
+
+        card.addEventListener('mouseleave', function () {
+            card.style.transform = '';
+            if (resetTimer) clearTimeout(resetTimer);
+            resetTimer = setTimeout(function () {
+                const anyHovered = activeCards.some((c) => c.card.matches(':hover'));
+                if (!anyHovered && window._homeChangeBackground) {
+                    window._homeChangeBackground(DEFAULT_BACKGROUND);
+                }
+            }, 1800);
+        });
+
+        // 3D tilt with mouse position
+        card.addEventListener('mousemove', function (event) {
+            if (window.matchMedia('(max-width: 1023px)').matches) return;
+
+            const rect = card.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+            const rotateX = ((y - rect.height / 2) / rect.height) * -10;
+            const rotateY = ((x - rect.width / 2) / rect.width) * 10;
+
+            card.style.transform =
+                'perspective(1000px) rotateX(' + rotateX.toFixed(2) + 'deg) rotateY(' + rotateY.toFixed(2) + 'deg) translateY(-8px) scale(1.02)';
+        });
+
+        // Soft particles following the pointer
+        card.addEventListener('mousemove', function (event) {
+            if (Math.random() > 0.12) return;
+
+            const particle = document.createElement('div');
+            const tx = (Math.random() - 0.5) * 90;
+            const ty = (Math.random() - 0.5) * 90;
+
+            particle.style.cssText =
+                'position:fixed;' +
+                'left:' + event.clientX + 'px;' +
+                'top:' + event.clientY + 'px;' +
+                'width:4px;height:4px;' +
+                'background:var(--accent-green);' +
+                'border-radius:50%;' +
+                'pointer-events:none;z-index:30;' +
+                '--tx:' + tx.toFixed(1) + 'px;' +
+                '--ty:' + ty.toFixed(1) + 'px;' +
+                'animation:particleFade 0.8s ease-out forwards;';
+
+            document.body.appendChild(particle);
+            setTimeout(() => particle.remove(), 800);
+        });
+    }
+
+    Object.keys(cardConfigs).forEach((cardType) => {
+        const config = cardConfigs[cardType];
+        if (config.card) initCard(cardType, config);
     });
-    
-    console.log('AgriSmart Home Page loaded with 3D cards, icon shuffling & dynamic backgrounds!');
 });

@@ -1,39 +1,509 @@
 /* ==========================================================================
-   SmartAgri / AgriSmart — Home (3D Farm) Blank Page Styles
+   SmartAgri / AgriSmart — Home (3D Glassmorphism Farm Overview)
+   Builds on the theme tokens in css/common.css
    ========================================================================== */
 
-body.home-blank-page {
-    background-color: var(--color-surface);
-    min-height: 100vh;
-    position: relative;
+:root {
+    --accent-green: #81C784;
+    --home-glass-bg: rgba(255, 255, 255, 0.14);
+    --home-glass-border: rgba(255, 255, 255, 0.34);
+    --home-glass-highlight: rgba(255, 255, 255, 0.5);
+    --home-shadow: 0 22px 50px rgba(4, 20, 12, 0.42);
+    --home-shadow-hover: 0 32px 70px rgba(4, 20, 12, 0.55);
 }
 
-.back-dashboard-btn {
+body.home-page {
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-color: #0b2418;
+    color: #ffffff;
+    font-family: var(--font-body);
+}
+
+/* --------------------------------------------------------------------------
+   Dynamic Background
+   -------------------------------------------------------------------------- */
+.background-container {
     position: fixed;
-    top: 20px;
-    left: 20px;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+    background-color: #0b2418;
+}
+
+.background-container img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 1s ease;
+    will-change: opacity;
+}
+
+.background-container img.is-active {
+    opacity: 1;
+}
+
+/* Soft dark vignette so glass cards and text stay readable */
+.background-container::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(1100px 620px at 50% 8%, rgba(15, 82, 56, 0.15) 0%, rgba(4, 18, 11, 0.55) 100%),
+        linear-gradient(180deg, rgba(4, 18, 11, 0.45) 0%, rgba(4, 18, 11, 0.3) 45%, rgba(4, 18, 11, 0.62) 100%);
+    pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Page Layout
+   -------------------------------------------------------------------------- */
+.home-container {
+    width: 100%;
+    max-width: 1240px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 92px 28px 64px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 48px;
+}
+
+/* --------------------------------------------------------------------------
+   Header
+   -------------------------------------------------------------------------- */
+.home-header {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    animation: homeHeaderIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.home-eyebrow {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 10px 16px;
-    border-radius: var(--radius-sm);
-    background-color: var(--color-primary);
-    color: var(--color-on-primary);
+    padding: 7px 16px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid var(--home-glass-border);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    color: #D9F7E4;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.home-eyebrow .material-symbols-outlined {
+    font-size: 17px;
+    color: var(--accent-green);
+    font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+.logo {
+    font-family: var(--font-display);
+    font-size: clamp(2.7rem, 6.2vw, 4.4rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    margin: 0;
+    color: #ffffff;
+    text-shadow: 0 6px 28px rgba(4, 20, 12, 0.5);
+}
+
+.logo {
+    background: linear-gradient(100deg, #FFFFFF 0%, #D6F5E2 45%, #9BE7B8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    padding-bottom: 6px;
+}
+
+.tagline {
+    font-family: var(--font-body);
+    font-size: clamp(0.95rem, 1.6vw, 1.12rem);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.88);
+    max-width: 620px;
+    margin: 0;
+    text-shadow: 0 2px 12px rgba(4, 20, 12, 0.45);
+}
+
+/* --------------------------------------------------------------------------
+   Card Grid — 3 equal columns on desktop, comfortable sizes
+   -------------------------------------------------------------------------- */
+.cards-container {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px;
+    width: 100%;
+    max-width: 1160px;
+    perspective: 1600px;
+}
+
+.card {
+    position: relative;
+    display: flex;
+    min-height: 440px;
+    border-radius: 24px;
+    background: var(--home-glass-bg);
+    border: 1px solid var(--home-glass-border);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    box-shadow:
+        var(--home-shadow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    transform-style: preserve-3d;
+    transform: rotateX(8deg) rotateY(-4deg);
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease, border-color 0.45s ease;
+    cursor: pointer;
+    overflow: hidden;
+    animation: cardEnter 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.card-2 {
+    animation-delay: 0.12s;
+}
+
+.card-3 {
+    animation-delay: 0.24s;
+}
+
+.card:hover,
+.card:focus-visible {
+    transform: rotateX(0deg) rotateY(0deg) translateY(-8px) scale(1.02);
+    box-shadow:
+        var(--home-shadow-hover),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    border-color: var(--home-glass-highlight);
+}
+
+/* Coloured tint per card */
+.card-1 {
+    background: linear-gradient(150deg, rgba(255, 255, 255, 0.16) 0%, rgba(46, 125, 50, 0.34) 100%);
+}
+
+.card-2 {
+    background: linear-gradient(150deg, rgba(255, 255, 255, 0.16) 0%, rgba(102, 187, 106, 0.32) 100%);
+}
+
+.card-3 {
+    background: linear-gradient(150deg, rgba(255, 255, 255, 0.16) 0%, rgba(14, 116, 144, 0.34) 100%);
+}
+
+.card-glow {
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    top: -110px;
+    right: -90px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(168, 231, 197, 0.38) 0%, rgba(168, 231, 197, 0) 70%);
+    pointer-events: none;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    opacity: 0.75;
+}
+
+.card:hover .card-glow {
+    opacity: 1;
+    transform: scale(1.15);
+}
+
+.card-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    padding: 28px 26px 26px;
+}
+
+/* Icon stage */
+.card-icon-container {
+    position: relative;
+    width: 100%;
+    height: 190px;
+    margin-bottom: 6px;
+    border-radius: 16px;
+    background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.02) 72%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+    flex-shrink: 0;
+    transition: border-color 0.35s ease, background-color 0.35s ease;
+}
+
+.card-icon-container:hover {
+    border-color: rgba(168, 231, 197, 0.55);
+}
+
+.card .icon {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 14px;
+    object-fit: contain;
+    opacity: 0;
+    transform: scale(0.82) rotate(4deg);
+    transition: opacity 0.55s ease, transform 0.75s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    pointer-events: none;
+    filter: drop-shadow(0 12px 22px rgba(4, 20, 12, 0.35));
+}
+
+.card .icon.active {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+}
+
+/* Clickable icons (open the linked page) */
+.card .icon.is-link {
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.card-icon-container.is-link {
+    cursor: pointer;
+}
+
+.card .icon.switching {
+    opacity: 0;
+    transform: scale(0.7) rotate(-6deg);
+}
+
+.card .icon.fade-out {
+    opacity: 0;
+    transform: scale(0.65) rotate(-6deg);
+}
+
+.card-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #A8E7C5;
+}
+
+.card h2 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    color: #ffffff;
+    text-shadow: 0 2px 12px rgba(4, 20, 12, 0.35);
+}
+
+.card p {
+    font-size: 0.92rem;
+    line-height: 1.62;
+    color: rgba(255, 255, 255, 0.86);
+    flex: 1;
+}
+
+.card-hover-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #C7F0D6;
+    opacity: 0.75;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.card-hover-hint .material-symbols-outlined {
+    font-size: 16px;
+    transition: transform 0.3s ease;
+}
+
+.card:hover .card-hover-hint {
+    opacity: 1;
+}
+
+.card:hover .card-hover-hint .material-symbols-outlined {
+    transform: translateX(4px);
+}
+
+.card-overlay {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(168, 231, 197, 0.16) 0%, rgba(46, 125, 50, 0.04) 60%, rgba(255, 255, 255, 0.08) 100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+}
+
+.card:hover .card-overlay {
+    opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Back to Dashboard button
+   -------------------------------------------------------------------------- */
+.back-dashboard-btn {
+    position: fixed;
+    top: 22px;
+    left: 22px;
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid var(--home-glass-border);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    color: #ffffff;
     text-decoration: none;
     font-family: var(--font-body);
-    font-size: 0.9rem;
+    font-size: 0.86rem;
     font-weight: 600;
-    box-shadow: var(--shadow-card);
-    transition: background-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+    box-shadow: 0 8px 24px rgba(4, 20, 12, 0.35);
+    transition: background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .back-dashboard-btn:hover {
-    background-color: var(--color-primary-container);
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-card-hover);
+    background: rgba(45, 106, 79, 0.85);
+    border-color: rgba(168, 231, 197, 0.6);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(4, 20, 12, 0.45);
 }
 
 .back-dashboard-btn .material-symbols-outlined {
     font-size: 18px;
-    color: var(--color-on-primary-container);
+    color: #C7F0D6;
+}
+
+/* --------------------------------------------------------------------------
+   Animations
+   -------------------------------------------------------------------------- */
+@keyframes homeHeaderIn {
+    from {
+        opacity: 0;
+        transform: translateY(-24px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes cardEnter {
+    from {
+        opacity: 0;
+        transform: rotateX(14deg) rotateY(-6deg) translateY(46px);
+    }
+    to {
+        opacity: 1;
+        transform: rotateX(8deg) rotateY(-4deg) translateY(0);
+    }
+}
+
+@keyframes iconShuffle {
+    0% {
+        opacity: 0;
+        transform: scale(0.7) rotate(-10deg);
+    }
+    60% {
+        opacity: 1;
+        transform: scale(1.06) rotate(4deg);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+    }
+}
+
+@keyframes particleFade {
+    0% {
+        opacity: 1;
+        transform: scale(1) translate(0, 0);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(0) translate(var(--tx), var(--ty));
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+@media (max-width: 1023px) {
+    .home-container {
+        padding: 88px 24px 56px;
+        gap: 36px;
+    }
+
+    .cards-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-width: 760px;
+        gap: 24px;
+    }
+
+    .card {
+        min-height: 410px;
+        transform: none;
+    }
+
+    .card:hover,
+    .card:focus-visible {
+        transform: translateY(-6px) scale(1.01);
+    }
+}
+
+@media (max-width: 720px) {
+    .home-container {
+        justify-content: flex-start;
+        padding: 92px 16px 48px;
+        gap: 28px;
+    }
+
+    .cards-container {
+        grid-template-columns: 1fr;
+        max-width: 460px;
+        gap: 20px;
+    }
+
+    .card {
+        min-height: 0;
+        border-radius: 20px;
+    }
+
+    .card-content {
+        padding: 24px 22px;
+    }
+
+    .card-icon-container {
+        height: 160px;
+    }
+
+    .back-dashboard-btn {
+        top: 16px;
+        left: 16px;
+        padding: 8px 14px;
+        font-size: 0.8rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-header,
+    .card {
+        animation: none;
+    }
 }

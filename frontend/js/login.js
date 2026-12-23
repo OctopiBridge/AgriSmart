@@ -63,7 +63,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             if (data.success) {
                 localStorage.setItem('user', JSON.stringify(data.user));
-                window.location.href = '/dashboard';
+                window.location.href = '/home';
             } else {
                 showFeedback(data.error || 'Login failed', false);
             }
