@@ -62,15 +62,30 @@ def index():
 
 
 @app.route('/login')
+@app.route('/login.html')
 def login():
     """Serve the login page."""
     return send_file(os.path.join(FRONTEND_DIR, 'login.html'))
 
 
+@app.route('/dashboard')
+@app.route('/dashboard.html')
+def dashboard():
+    """Serve the main dashboard page."""
+    return send_file(os.path.join(FRONTEND_DIR, 'dashboard.html'))
+
+
 @app.route('/home')
+@app.route('/home.html')
 def home():
-    """Serve the home page."""
+    """Serve the home (3D Farm) page."""
     return send_file(os.path.join(FRONTEND_DIR, 'home.html'))
+
+
+@app.route('/common/<path:filename>')
+def serve_common(filename):
+    """Serve shared HTML layout partials."""
+    return send_file(os.path.join(FRONTEND_DIR, 'common', filename))
 
 
 @app.route('/css/<path:filename>')

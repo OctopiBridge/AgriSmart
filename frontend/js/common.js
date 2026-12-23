@@ -1,0 +1,229 @@
+/* ==========================================================================
+   SmartAgri / AgriSmart — Common Layout Loader & Shared UI Behavior
+   ========================================================================== */
+
+(function () {
+    'use strict';
+
+    const MOBILE_BREAKPOINT = 1023;
+    let clockIntervalId = null;
+
+    /**
+     * Fetch an HTML partial and inject it into the matching container element.
+     */
+    async function loadPartial(containerId, partialPath) {
+        const container = document.getElementById(containerId);
+        if (!container) return false;
+
+        try {
+            const response = await fetch(partialPath, { cache: 'no-cache' });
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status} while loading ${partialPath}`);
+            }
+            container.innerHTML = await response.text();
+            return true;
+        } catch (error) {
+            console.error(`[SmartAgri] Failed to load ${partialPath}:`, error);
+            return false;
+        }
+    }
+
+    /**
+     * Highlight the sidebar link matching the active page key.
+     */
+    function setActivePage(pageKey) {
+        if (!pageKey) return;
+        const normalized = String(pageKey).trim().toLowerCase();
+        const links = document.querySelectorAll('#appSidebar .sidebar-nav-link[data-page]');
+
+        links.forEach((link) => {
+            const isMatch = link.getAttribute('data-page').toLowerCase() === normalized;
+            link.classList.toggle('active', isMatch);
+            if (isMatch) {
+                link.setAttribute('aria-current', 'page');
+            } else {
+                link.removeAttribute('aria-current');
+            }
+        });
+    }
+
+    /**
+     * Format current Sri Lanka time (Asia/Colombo, UTC+05:30) as HH:MM:SS +05:30.
+     */
+    const slDateTimeFormatter = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Colombo',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+    });
+
+    function updateSriLankaClock() {
+        const clockEl = document.getElementById('liveSriLankaClock');
+        if (!clockEl) return;
+
+        const parts = Object.fromEntries(
+            slDateTimeFormatter.formatToParts(new Date()).map((p) => [p.type, p.value])
+        );
+        const dateStr = `${parts.year}-${parts.month}-${parts.day}`;
+        const hourStr = parts.hour === '24' ? '00' : parts.hour;
+        const timeStr = `${hourStr}:${parts.minute}:${parts.second}`;
+
+        clockEl.textContent = `${timeStr} +05:30`;
+        clockEl.setAttribute('datetime', `${dateStr}T${timeStr}+05:30`);
+        clockEl.setAttribute('title', `${dateStr} ${timeStr} +05:30 (Sri Lanka)`);
+    }
+
+    function startSriLankaClock() {
+        if (clockIntervalId !== null) {
+            clearInterval(clockIntervalId);
+        }
+        updateSriLankaClock();
+        clockIntervalId = setInterval(updateSriLankaClock, 1000);
+    }
+
+    /**
+     * Mobile sidebar drawer controls.
+     */
+    function setSidebarOpen(isOpen) {
+        const sidebar = document.getElementById('appSidebar');
+        const backdrop = document.getElementById('sidebarBackdrop');
+        const toggleBtn = document.getElementById('sidebarToggleBtn');
+
+        if (!sidebar) return;
+
+        const shouldOpen = Boolean(isOpen);
+        sidebar.classList.toggle('is-open', shouldOpen);
+        if (backdrop) backdrop.classList.toggle('is-visible', shouldOpen);
+        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(shouldOpen));
+        document.body.classList.toggle('sidebar-open', shouldOpen);
+    }
+
+    function openSidebar() {
+        setSidebarOpen(true);
+    }
+
+    function closeSidebar() {
+        setSidebarOpen(false);
+    }
+
+    function toggleSidebar() {
+        const sidebar = document.getElementById('appSidebar');
+        if (!sidebar) return;
+        setSidebarOpen(!sidebar.classList.contains('is-open'));
+    }
+
+    /**
+     * Wire up sidebar drawer toggle, close button, backdrop, nav click, and resize.
+     */
+    function initSidebarControls() {
+        const toggleBtn = document.getElementById('sidebarToggleBtn');
+        const closeBtn = document.getElementById('sidebarCloseBtn');
+        const backdrop = document.getElementById('sidebarBackdrop');
+        const sidebar = document.getElementById('appSidebar');
+
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', toggleSidebar);
+        }
+        if (closeBtn) {
+            closeBtn.addEventListener('click', closeSidebar);
+        }
+        if (backdrop) {
+            backdrop.addEventListener('click', closeSidebar);
+        }
+
+        if (sidebar) {
+            sidebar.addEventListener('click', (event) => {
+                const navLink = event.target.closest('.sidebar-nav-link');
+                if (navLink && window.innerWidth <= MOBILE_BREAKPOINT) {
+                    closeSidebar();
+                }
+            });
+        }
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > MOBILE_BREAKPOINT) {
+                closeSidebar();
+            }
+        });
+    }
+
+    /**
+     * Wire up header user profile dropdown toggle.
+     */
+    function initProfileDropdown() {
+        const profileWrapper = document.getElementById('headerProfile');
+        const profileBtn = document.getElementById('headerProfileBtn');
+        const dropdown = document.getElementById('headerProfileDropdown');
+
+        if (!profileWrapper || !profileBtn || !dropdown) return;
+
+        function setDropdownOpen(isOpen) {
+            dropdown.classList.toggle('is-open', isOpen);
+            profileBtn.setAttribute('aria-expanded', String(isOpen));
+        }
+
+        profileBtn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const isOpen = dropdown.classList.contains('is-open');
+            setDropdownOpen(!isOpen);
+        });
+
+        document.addEventListener('click', (event) => {
+            if (!profileWrapper.contains(event.target)) {
+                setDropdownOpen(false);
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                setDropdownOpen(false);
+                closeSidebar();
+            }
+        });
+    }
+
+    /**
+     * Initialize shared layout partials and interactive controls.
+     */
+    async function initCommonLayout() {
+        const activePage = document.body.getAttribute('data-active-page') || '';
+
+        await Promise.all([
+            loadPartial('sidebar-container', 'common/sidebar.html'),
+            loadPartial('header-container', 'common/header.html'),
+            loadPartial('footer-container', 'common/footer.html')
+        ]);
+
+        setActivePage(activePage);
+        initSidebarControls();
+        initProfileDropdown();
+        startSriLankaClock();
+
+        const footerYearEl = document.getElementById('footerYear');
+        if (footerYearEl) {
+            footerYearEl.textContent = String(new Date().getFullYear());
+        }
+
+        document.dispatchEvent(
+            new CustomEvent('smartagri:layout-ready', { detail: { activePage } })
+        );
+    }
+
+    // Expose a minimal API for page-specific scripts
+    window.SmartAgriLayout = {
+        setActivePage,
+        openSidebar,
+        closeSidebar,
+        toggleSidebar
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initCommonLayout);
+    } else {
+        initCommonLayout();
+    }
+})();
