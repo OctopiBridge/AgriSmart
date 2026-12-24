@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartAgri - Telemetry Analytics</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/analytics.css">
+</head>
+<body data-active-page="analytics">
+    <div class="app-shell">
+        <div id="sidebar-container"></div>
+        <div class="app-main-wrapper">
+            <div id="header-container"></div>
+            <main class="app-content">
+                <div class="an-head">
+                    <div>
+                        <h1>Telemetry Analytics</h1>
+                        <p>Multi-sensor trends, field comparisons and irrigation performance (simulated data)</p>
+                    </div>
+                    <div class="an-controls">
+                        <select id="range" aria-label="Time range"><option value="24">Last 24 hours</option><option value="168">Last 7 days</option></select>
+                        <select id="field" aria-label="Field"><option value="">All fields (A–D)</option><option>A</option><option>B</option><option>C</option><option>D</option></select>
+                        <button type="button" id="emptyBtn">Preview empty</button>
+                        <button type="button" id="exportBtn" class="is-primary">Export CSV</button>
+                    </div>
+                </div>
+                <div class="an-kpis" id="kpis"></div>
+                <div class="an-grid" id="charts"></div>
+            </main>
+            <div id="footer-container"></div>
+        </div>
+    </div>
+    <script src="js/config.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/analytics.js"></script>
+</body>
+</html>
