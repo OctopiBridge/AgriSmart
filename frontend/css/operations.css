@@ -1,0 +1,36 @@
+/* Operations page. Uses the tokens in common.css */
+.app-content { display: flex; flex-direction: column; gap: 24px; }
+.app-content h2 { font-size: 1.1rem; }
+.app-content section { min-width: 0; }
+.ops-title p, .ops-muted, .ops-head > span:not(.status-badge) { color: var(--color-text-muted); font-size: .85rem; }
+.ops-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.ops-notice:not(:empty) { background: var(--color-status-warning-bg); color: var(--color-status-warning); border-radius: var(--radius-sm); padding: 8px 12px; margin-bottom: 10px; }
+.ops-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.ops-field { display: flex; flex-direction: column; gap: 8px; padding: 14px; }
+.ops-field .ops-head { margin: 0; }
+.ops-field .ops-btn { margin-top: auto; }
+.ops-row { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; }
+.ops-row.is-log { grid-template-columns: 1fr 2.2fr; align-items: start; }
+.ops-tank-figures { display: flex; justify-content: space-between; align-items: baseline; margin-top: 20px; }
+.ops-tank-figures strong { font: 700 2.2rem var(--font-display); }
+.ops-track { height: 10px; border-radius: var(--radius-pill); background: var(--color-water-bg); overflow: hidden; }
+.ops-fill { height: 100%; background: var(--color-water); transition: width var(--transition-base); }
+.ops-tank-foot { margin: 20px 0 0; }
+.ops-device { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--color-surface-subtle); border-radius: var(--radius-sm); padding: 12px; margin-top: 10px; }
+.ops-device span { display: block; font-size: .8rem; color: var(--color-text-muted); }
+.ops-btn { font: 600 .82rem var(--font-body); padding: 9px 14px; border-radius: var(--radius-sm); border: 1px solid var(--color-primary); background: var(--color-primary); color: #fff; cursor: pointer; }
+.ops-btn.is-outline { background: #fff; color: var(--color-text); border-color: var(--color-border); }
+.ops-btn.is-stop { background: var(--color-status-critical); border-color: var(--color-status-critical); }
+.ops-btn:disabled { opacity: .45; cursor: not-allowed; }
+.ops-form { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.ops-form label { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; font-weight: 600; }
+.ops-form :is(select, input, textarea) { font: 400 .88rem var(--font-body); padding: 8px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: #fff; }
+.ops-table-wrap { padding: 0; margin-top: 8px; overflow-x: auto; }
+.ops-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+.ops-table th, .ops-table td { padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--color-surface-subtle); }
+.ops-table th { background: var(--color-surface-subtle); }
+@media (max-width: 1023px) {
+    .ops-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ops-row, .ops-row.is-log { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) { .ops-fields { grid-template-columns: 1fr; } }

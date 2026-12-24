@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartAgri - Farm Operations &amp; Actuators</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/operations.css">
+</head>
+<body data-active-page="operations">
+    <div class="app-shell">
+        <div id="sidebar-container"></div>
+        <div class="app-main-wrapper">
+            <div id="header-container"></div>
+            <main class="app-content">
+                <div class="ops-title">
+                    <h1>Farm Operations &amp; Actuators</h1>
+                    <p>Control simulated irrigation pumps, water reserves, perimeter security and field maintenance logs.</p>
+                </div>
+
+                <section>
+                    <div class="ops-head">
+                        <h2>Irrigation control</h2>
+                        <span>Minimum tank cutoff: 20%</span>
+                    </div>
+                    <p class="ops-notice" id="opsNotice" role="status"></p>
+                    <div class="ops-fields" id="fieldCards"></div>
+                </section>
+
+                <div class="ops-row">
+                    <section class="ui-card">
+                        <div class="ops-head">
+                            <h2>Water tank level</h2>
+                            <span class="status-badge" id="tankBadge"></span>
+                        </div>
+                        <p class="ops-muted">Main reservoir (5,000 L)</p>
+                        <div class="ops-tank-figures">
+                            <strong id="tankPercent"></strong>
+                            <span class="tabular-nums" id="tankLitres"></span>
+                        </div>
+                        <div class="ops-track"><div class="ops-fill" id="tankFill"></div></div>
+                        <div class="ops-head ops-tank-foot">
+                            <span>Safety cutoff: 20% (1,000 L)</span>
+                            <button type="button" class="ops-btn is-outline" id="tankSimBtn"></button>
+                        </div>
+                    </section>
+
+                    <section class="ui-card">
+                        <h2>Security controls</h2>
+                        <p class="ops-muted">Perimeter deterrents (simulated)</p>
+                        <div class="ops-device">
+                            <div><strong>Perimeter floodlight</strong><span id="lightStatus"></span></div>
+                            <button type="button" class="ops-btn" id="lightBtn"></button>
+                        </div>
+                        <div class="ops-device">
+                            <div><strong>Perimeter alarm</strong><span id="alarmStatus">Armed, idle</span></div>
+                            <button type="button" class="ops-btn is-outline" id="alarmBtn">Trigger (simulated)</button>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="ops-row is-log">
+                    <section class="ui-card">
+                        <h2>Record maintenance / fertiliser</h2>
+                        <form class="ops-form" id="recordForm">
+                            <label>Field <select name="field" id="recordField"></select></label>
+                            <label>Task type
+                                <select name="type">
+                                    <option>Fertiliser application</option>
+                                    <option>Sensor maintenance</option>
+                                    <option>Pest control</option>
+                                    <option>Pump maintenance</option>
+                                </select>
+                            </label>
+                            <label>Date <input type="date" name="date" required></label>
+                            <label>Notes <textarea name="notes" rows="2" placeholder="e.g. Applied 15-15-15 NPK at 40 kg/ha"></textarea></label>
+                            <button type="submit" class="ops-btn">Record entry</button>
+                        </form>
+                    </section>
+
+                    <section>
+                        <h2>Operation history</h2>
+                        <div class="ui-card ops-table-wrap">
+                            <table class="ops-table">
+                                <thead><tr><th>Field</th><th>Type</th><th>Start</th><th>End</th><th>Duration</th><th>Started by</th><th>Status</th></tr></thead>
+                                <tbody id="historyBody"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+            </main>
+            <div id="footer-container"></div>
+        </div>
+    </div>
+
+    <script src="js/common.js"></script>
+    <script src="js/operations.js"></script>
+</body>
+</html>
