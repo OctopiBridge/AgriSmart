@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Agriculture &amp; Precision Farming Management System - Device Management</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/device-management.css">
+</head>
+<body data-active-page="devices">
+    <div class="app-shell">
+        <div id="sidebar-container"></div>
+        <div class="app-main-wrapper">
+            <div id="header-container"></div>
+            <main class="app-content">
+                <section class="dash-hero">
+                    <div>
+                        <h1>Device Management</h1>
+                        <p>Configure device types and manage your field devices. Changes are saved in this browser for demonstration.</p>
+                    </div>
+                    <div class="dm-hero-actions">
+                        <button class="dash-btn dm-btn-secondary" id="manageTypesBtn" type="button">Manage device types</button>
+                        <button class="dash-btn" id="addDeviceBtn" type="button"><span aria-hidden="true">＋</span> Add device</button>
+                    </div>
+                </section>
+
+                <section class="ui-card dm-controls" aria-label="Search and filter devices">
+                    <label class="dm-search"><span class="material-symbols-outlined" aria-hidden="true">search</span><span class="sr-only">Search devices</span><input id="deviceSearch" type="search" placeholder="Search ID, name or type"></label>
+                    <label><span class="sr-only">Filter by device type</span><select id="typeFilter"><option value="">All device types</option></select></label>
+                    <label><span class="sr-only">Filter by field</span><select id="fieldFilter"><option value="">All fields</option></select></label>
+                    <label><span class="sr-only">Filter by status</span><select id="statusFilter"><option value="">All statuses</option></select></label>
+                </section>
+
+                <section class="dash-section dm-table-section" aria-labelledby="deviceListHeading">
+                    <div class="dash-section-head"><h2 id="deviceListHeading">Devices <span class="dm-count" id="deviceCount"></span></h2><span class="dm-demo-note">Demonstration data · browser-local</span></div>
+                    <article class="ui-card dash-table-wrap">
+                        <table class="dash-table dm-table">
+                            <thead><tr><th scope="col">Device ID</th><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Field</th><th scope="col">Status</th><th scope="col">Latest reading</th><th scope="col">Unit</th><th scope="col">Last seen</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+                            <tbody id="deviceTableBody"></tbody>
+                        </table>
+                        <div class="dm-empty hidden" id="deviceEmpty">No devices match these filters.</div>
+                    </article>
+                    <nav class="dm-pagination" id="devicePagination" aria-label="Device pages"></nav>
+                </section>
+            </main>
+            <div id="footer-container"></div>
+        </div>
+    </div>
+
+    <div class="dm-overlay hidden" id="deviceModalOverlay"></div>
+    <section class="dm-modal hidden" id="deviceModal" role="dialog" aria-modal="true" aria-labelledby="deviceModalTitle">
+        <div class="dm-modal-head"><div><h2 id="deviceModalTitle">Add device</h2><p>Fields and reading definitions come from the selected device type.</p></div><button type="button" class="dm-icon-btn" data-close-modal aria-label="Close dialog">×</button></div>
+        <form id="deviceForm" class="dm-form">
+            <input type="hidden" id="editingDeviceId">
+            <label>Device ID<input id="deviceId" name="deviceId" required maxlength="32" autocomplete="off"></label>
+            <label>Device name<input id="deviceName" name="deviceName" required maxlength="80"></label>
+            <label>Device type<select id="deviceType" name="deviceType" required></select></label>
+            <label>Field<select id="deviceField" name="deviceField" required></select></label>
+            <label>Status<select id="deviceStatus" name="deviceStatus" required></select></label>
+            <div class="dm-reading-inputs" id="deviceReadingInputs"></div>
+            <div class="dm-form-error" id="deviceFormError" role="alert"></div>
+            <div class="dm-modal-actions"><button class="dash-btn dm-btn-secondary" type="button" data-close-modal>Cancel</button><button class="dash-btn" type="submit">Save device</button></div>
+        </form>
+    </section>
+
+    <section class="dm-type-dialog hidden" id="typeDialog" role="dialog" aria-modal="true" aria-labelledby="typeDialogTitle">
+        <div class="dm-modal-head"><div><h2 id="typeDialogTitle">Device type registry</h2><p>Add configurable types and reading definitions. Types used by devices can be deactivated, not deleted.</p></div><button type="button" class="dm-icon-btn" data-close-type-dialog aria-label="Close dialog">×</button></div>
+        <div class="dm-type-list" id="typeList"></div>
+        <form id="typeForm" class="dm-form dm-type-form">
+            <input type="hidden" id="typeEditingId">
+            <h3 id="typeFormTitle">Add a device type</h3>
+            <label>Type name<input id="newTypeName" required maxlength="48" placeholder="e.g. Rainfall"></label>
+            <label>Default unit<select id="newTypeDefaultUnit" required></select><input id="newTypeCustomUnit" class="hidden" maxlength="24" placeholder="Enter a custom unit" aria-label="Custom default unit"></label>
+            <label>Available fields (comma separated)<input id="newTypeFields" required placeholder="North Field, East Plot"></label>
+            <div class="dm-configured-readings" id="newTypeReadings"></div>
+            <button class="dm-action-btn" id="addReadingConfigBtn" type="button">Add reading</button>
+            <div class="dm-form-error" id="typeFormError" role="alert"></div>
+            <div class="dm-modal-actions"><button class="dash-btn dm-btn-secondary" id="cancelTypeEditBtn" type="button">Cancel edit</button><button class="dash-btn" id="saveTypeBtn" type="submit">Add type</button></div>
+        </form>
+    </section>
+
+    <div class="dm-overlay hidden" id="drawerOverlay"></div>
+    <aside class="dm-drawer hidden" id="deviceDrawer" aria-labelledby="drawerTitle" aria-modal="true" role="dialog">
+        <div class="dm-modal-head"><div><span class="dm-eyebrow" id="drawerDeviceId"></span><h2 id="drawerTitle">Device details</h2></div><button type="button" class="dm-icon-btn" id="closeDrawerBtn" aria-label="Close device details">×</button></div>
+        <div id="drawerContent"></div>
+        <div class="dm-chart-card"><div class="dm-chart-head"><h3>Reading history</h3><label><span class="sr-only">Chart reading</span><select id="chartMetric"></select></label></div><div class="dm-chart" id="deviceChart"></div></div>
+    </aside>
+    <div class="dm-toast" id="deviceToast" role="status" aria-live="polite"></div>
+
+    <script src="js/common.js"></script>
+    <script src="js/device-management.js"></script>
+</body>
+</html>

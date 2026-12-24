@@ -22,11 +22,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const settingsEmail = document.getElementById('dashSettingsEmail');
     if (settingsEmail) settingsEmail.textContent = email;
 
-    const apiUrl = document.getElementById('dashApiUrl');
-    if (apiUrl) {
-        apiUrl.textContent = (window.AGRISMART_CONFIG && window.AGRISMART_CONFIG.API_BASE_URL) || '--';
-    }
-
     const logoutBtn = document.getElementById('dashLogoutBtn');
     if (logoutBtn) {
         logoutBtn.addEventListener('click', function () {

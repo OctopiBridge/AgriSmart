@@ -64,53 +64,14 @@
                     </div>
                 </section>
 
-                <!-- Device Management -->
-                <section class="dash-section" id="devices">
+                <!-- Device Management summary; full module lives on its dedicated page. -->
+                <section class="dash-section" id="device-summary">
                     <div class="dash-section-head">
-                        <h2>Device Management</h2>
+                        <h2>Device workspace</h2>
                     </div>
-                    <article class="ui-card dash-table-wrap">
-                        <table class="dash-table">
-                            <thead>
-                                <tr>
-                                    <th>Device</th>
-                                    <th>Type</th>
-                                    <th>Farm</th>
-                                    <th>Battery</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>Soil Sensor A1</td>
-                                    <td>Soil moisture</td>
-                                    <td>North Field</td>
-                                    <td class="tabular-nums">86%</td>
-                                    <td><span class="status-badge status-normal"><span class="material-symbols-outlined">check_circle</span>Online</span></td>
-                                </tr>
-                                <tr>
-                                    <td>Weather Station B2</td>
-                                    <td>Weather</td>
-                                    <td>North Field</td>
-                                    <td class="tabular-nums">72%</td>
-                                    <td><span class="status-badge status-normal"><span class="material-symbols-outlined">check_circle</span>Online</span></td>
-                                </tr>
-                                <tr>
-                                    <td>Irrigation Valve C3</td>
-                                    <td>Actuator</td>
-                                    <td>East Plot</td>
-                                    <td class="tabular-nums">54%</td>
-                                    <td><span class="status-badge status-warning"><span class="material-symbols-outlined">warning</span>Low battery</span></td>
-                                </tr>
-                                <tr>
-                                    <td>Humidity Probe D4</td>
-                                    <td>Humidity</td>
-                                    <td>South Plot</td>
-                                    <td class="tabular-nums">--</td>
-                                    <td><span class="status-badge status-offline"><span class="material-symbols-outlined">cloud_off</span>Offline</span></td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <article class="ui-card dash-module-summary">
+                        <p>Manage device types, field assignments, status, readings and history in the dedicated device workspace.</p>
+                        <a href="device-management.html" class="dash-btn">Manage devices <span aria-hidden="true">→</span></a>
                     </article>
                 </section>
 
@@ -241,9 +202,9 @@
                 </section>
 
                 <!-- Settings -->
-                <section class="dash-section" id="settings">
+                <section class="dash-section" id="account-summary">
                     <div class="dash-section-head">
-                        <h2>Settings</h2>
+                        <h2>Account summary</h2>
                     </div>
                     <article class="ui-card">
                         <div class="dash-settings-row">
@@ -254,10 +215,7 @@
                             <span>Email</span>
                             <strong id="dashSettingsEmail">--</strong>
                         </div>
-                        <div class="dash-settings-row">
-                            <span>Backend API</span>
-                            <strong id="dashApiUrl">--</strong>
-                        </div>
+                        <p class="dash-module-note">Thresholds, demonstration users and system preview controls are available on the dedicated Settings page.</p>
                     </article>
                 </section>
             </main>
