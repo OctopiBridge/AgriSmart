@@ -1,0 +1,15 @@
+/* Analytics page. Uses the tokens in common.css */
+.app-content { display: flex; flex-direction: column; gap: 16px; }
+.an-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.an-head p, .an-card p, .an-card small { color: var(--color-text-muted); font-size: .8rem; }
+.an-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.an-controls > * { font: 600 .82rem var(--font-body); padding: 8px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: #fff; cursor: pointer; }
+.an-controls .is-primary { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+.an-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.an-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.an-card { display: flex; flex-direction: column; gap: 6px; padding: 16px; }
+.an-card h2 { font-size: .98rem; }
+.an-card strong { font: 700 1.9rem var(--font-display); }
+.an-card svg { width: 100%; height: auto; margin-top: auto; }
+@media (max-width: 1023px) { .an-kpis, .an-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .an-grid { grid-template-columns: 1fr; } }
