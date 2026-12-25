@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Agriculture &amp; Precision Farming Management System - Sensor Simulator</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/simulator.css">
+</head>
+<body data-active-page="simulator">
+<div class="app-shell">
+    <div id="sidebar-container"></div>
+    <div class="app-main-wrapper">
+        <div id="header-container"></div>
+        <main class="app-content">
+            <h1>Sensor Simulator</h1>
+            <p class="sim-intro">Send manual or automated sensor readings to test alert rules and dashboard updates.</p>
+
+            <div class="sim-grid">
+                <section class="ui-card sim-card">
+                    <h2>1. Target and reading</h2>
+                    <div class="sim-row">
+                        <label>Farm<select id="farm"><option>Agronomy Lab</option></select></label>
+                        <label>Field<select id="field"><option>Field A (Tomato)</option><option>Field B (Chilli)</option></select></label>
+                        <label>Device<select id="device"></select></label>
+                    </div>
+                    <p class="sim-type">Sensor type: <strong id="typeName"></strong></p>
+                    <label for="slider" id="readingLabel"></label>
+                    <div class="sim-slider">
+                        <input type="range" id="slider">
+                        <input type="number" id="number" aria-label="Reading value">
+                    </div>
+                    <button type="button" class="sim-btn primary" id="sendBtn">Send reading</button>
+                </section>
+
+                <section class="ui-card sim-card">
+                    <h2>2. Simulation mode</h2>
+                    <label>Mode<select id="mode"><option value="manual">Manual</option><option value="auto">Automatic</option></select></label>
+                    <label>Polling interval<select id="interval"><option value="5">5 sec</option><option value="15" selected>15 sec</option><option value="30">30 sec</option></select></label>
+                    <button type="button" class="sim-btn primary" id="loopBtn">Start simulation</button>
+                    <button type="button" class="sim-btn" id="resetBtn">Reset to normal</button>
+                </section>
+
+                <section class="ui-card sim-card" aria-live="polite">
+                    <h2>3. Result and events</h2>
+                    <div class="sim-last">Last value sent <time id="sentAt"></time><strong id="lastValue">Nothing sent yet</strong></div>
+                    <span>Simulated API response</span>
+                    <pre id="response">Send a reading to see the response.</pre>
+                    <span>Triggered events preview</span>
+                    <p class="sim-event" id="event">No readings yet.</p>
+                </section>
+            </div>
+
+            <section class="ui-card sim-card">
+                <h2>Quick demo scenarios</h2>
+                <div class="sim-scenarios">
+                    <button type="button" data-type="soil" data-value="15">Dry soil 15%</button>
+                    <button type="button" data-type="temp" data-value="43">Temperature 43 °C</button>
+                    <button type="button" data-type="nitrogen" data-value="8">Low nitrogen</button>
+                    <button type="button" data-type="motion" data-value="1">Night motion</button>
+                    <button type="button" data-type="light" data-value="900">Low light at noon</button>
+                    <button type="button" data-type="soil" data-offline="true">Device offline</button>
+                </div>
+            </section>
+        </main>
+        <div id="footer-container"></div>
+    </div>
+</div>
+<script src="js/config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/simulator.js"></script>
+</body>
+</html>
