@@ -3,11 +3,11 @@
 Smart Agriculture & Precision Farming Management System
 Backend API Server (Flask)
 """
-
 import os
 import sqlite3
 from flask import Flask, request, jsonify
 from flask_cors import CORS
+from readings import readings_bp
 
 app = Flask(__name__)
 
@@ -116,6 +116,7 @@ def api_register():
     finally:
         conn.close()
 
+app.register_blueprint(readings_bp)
 
 if __name__ == '__main__':
     # Ensure required directories exist
