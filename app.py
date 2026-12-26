@@ -7,6 +7,7 @@ import os
 import sqlite3
 from flask import Flask, request, jsonify
 from flask_cors import CORS
+from werkzeug.security import generate_password_hash, check_password_hash
 from readings import readings_bp
 
 app = Flask(__name__)
@@ -78,11 +79,11 @@ def api_login():
 
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('SELECT * FROM users WHERE username = ? AND password = ?', (username, password))
+    cursor.execute('SELECT * FROM users WHERE username = ?', (username,))
     user = cursor.fetchone()
     conn.close()
 
-    if user:
+    if user and check_password_hash(user['password'], password):
         safe_user = dict(user)
         safe_user.pop('password', None)
         return jsonify({'success': True, 'user': safe_user}), 200
@@ -101,12 +102,14 @@ def api_register():
     if not username or not password or not email:
         return jsonify({'success': False, 'error': 'Username, password and email are required'}), 400
 
+    hashed_password = generate_password_hash(password)
+
     conn = get_db_connection()
     try:
         cursor = conn.cursor()
         cursor.execute(
             'INSERT INTO users (username, password, email) VALUES (?, ?, ?)',
-            (username, password, email)
+            (username, hashed_password, email)
         )
         conn.commit()
         user_id = cursor.lastrowid
