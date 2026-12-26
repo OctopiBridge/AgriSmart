@@ -115,6 +115,13 @@ DEFAULT_OPERATION_FIELDS = [
     {'name': 'Field D (Mixed vegetables)', 'startedAt': None},
 ]
 
+DEFAULT_FIELDS = [
+    {'name': 'North Field', 'plants': 'Tomato, Lettuce', 'description': 'Primary open-field vegetable and moisture monitoring zone.'},
+    {'name': 'Rice Plot', 'plants': 'Rice (Paddy)', 'description': 'Irrigated paddy cultivation plot with NPK and moisture sensors.'},
+    {'name': 'Chilli Plot', 'plants': 'Chilli', 'description': 'High-value chilli crop bed with drip irrigation.'},
+    {'name': 'Greenhouse 1', 'plants': 'Tomato, Basil, Pepper', 'description': 'Controlled-environment greenhouse for temperature and light monitoring.'},
+]
+
 
 def _make_sample_device(device_id, name, type_id, field, status, current, mins_ago):
     now = datetime.now(timezone.utc)
@@ -293,6 +300,22 @@ def init_db():
             )
         ''')
 
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS fields (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT UNIQUE NOT NULL,
+                plants TEXT NOT NULL DEFAULT '',
+                description TEXT NOT NULL DEFAULT '',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+
+        # Migrate existing fields table if plants column is missing
+        field_cols = {r['name'] for r in cursor.execute('PRAGMA table_info(fields)').fetchall()}
+        if 'plants' not in field_cols:
+            cursor.execute("ALTER TABLE fields ADD COLUMN plants TEXT NOT NULL DEFAULT ''")
+
         # Seed device_types if empty
         if cursor.execute('SELECT COUNT(*) FROM device_types').fetchone()[0] == 0:
             for dt in DEFAULT_DEVICE_TYPES:
@@ -338,6 +361,14 @@ def init_db():
                VALUES (1, 72, 0, 'Armed, idle', ?)''',
             (json.dumps(DEFAULT_OPERATION_FIELDS),)
         )
+
+        # Seed fields if empty
+        if cursor.execute('SELECT COUNT(*) FROM fields').fetchone()[0] == 0:
+            for fld in DEFAULT_FIELDS:
+                cursor.execute(
+                    'INSERT INTO fields (name, plants, description) VALUES (?, ?, ?)',
+                    (fld['name'], fld['plants'], fld['description'])
+                )
 
         conn.commit()
     finally:

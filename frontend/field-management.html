@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Agriculture &amp; Precision Farming Management System - Field Management</title>
+    <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+    <script src="js/auth-guard.js"></script>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/device-management.css">
+</head>
+<body data-active-page="fields">
+    <div class="app-shell">
+        <div id="sidebar-container"></div>
+        <div class="app-main-wrapper">
+            <div id="header-container"></div>
+            <main class="app-content">
+                <section class="dash-hero">
+                    <div>
+                        <h1>Field Management</h1>
+                        <p>Create, edit, and organize your farm fields and plot descriptions.</p>
+                    </div>
+                    <div class="dm-hero-actions">
+                        <button class="dash-btn" id="addFieldBtn" type="button"><span aria-hidden="true">＋</span> Add field</button>
+                    </div>
+                </section>
+
+                <section class="ui-card dm-controls fm-controls" aria-label="Search and page size">
+                    <label class="dm-search"><span class="material-symbols-outlined" aria-hidden="true">search</span><span class="sr-only">Search fields</span><input id="fieldSearch" type="search" placeholder="Search ID, field name, plants or description"></label>
+                    <label class="fm-page-size">
+                        <span>Rows per page</span>
+                        <select id="fieldPageSize" aria-label="Rows per page">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                        </select>
+                    </label>
+                </section>
+
+                <section class="dash-section dm-table-section" aria-label="Fields table">
+                    <article class="ui-card dash-table-wrap fm-table-wrap">
+                        <table class="dash-table dm-table fm-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">ID</th>
+                                    <th scope="col">Field name</th>
+                                    <th scope="col">Plants</th>
+                                    <th scope="col">Description</th>
+                                    <th scope="col">Created</th>
+                                    <th scope="col">Updated</th>
+                                    <th scope="col">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fieldTableBody"></tbody>
+                        </table>
+                        <div class="dm-empty hidden" id="fieldEmpty">No fields match this search.</div>
+                    </article>
+                    <nav class="dm-pagination fm-pagination" id="fieldPagination" aria-label="Field pages"></nav>
+                </section>
+            </main>
+            <div id="footer-container"></div>
+        </div>
+    </div>
+
+    <div class="dm-overlay hidden" id="fieldModalOverlay"></div>
+    <section class="dm-modal hidden" id="fieldModal" role="dialog" aria-modal="true" aria-labelledby="fieldModalTitle">
+        <div class="dm-modal-head">
+            <div>
+                <h2 id="fieldModalTitle">Add field</h2>
+                <p>Enter a unique field name and an optional description.</p>
+            </div>
+            <button type="button" class="dm-icon-btn" data-close-modal aria-label="Close dialog">×</button>
+        </div>
+        <form id="fieldForm" class="dm-form">
+            <input type="hidden" id="editingFieldId">
+            <label>Field name<input id="fieldName" name="fieldName" required maxlength="80" autocomplete="off" placeholder="e.g. South Plot"></label>
+            <label>Plants<input id="fieldPlants" name="fieldPlants" maxlength="160" autocomplete="off" placeholder="e.g. Tomato, Chilli, Rice"></label>
+            <label>Description<textarea id="fieldDescription" name="fieldDescription" rows="3" maxlength="300" placeholder="Irrigation setup or location notes"></textarea></label>
+            <div class="dm-form-error" id="fieldFormError" role="alert"></div>
+            <div class="dm-modal-actions">
+                <button class="dash-btn dm-btn-secondary" type="button" data-close-modal>Cancel</button>
+                <button class="dash-btn" type="submit">Save field</button>
+            </div>
+        </form>
+    </section>
+
+    <div class="dm-toast" id="fieldToast" role="status" aria-live="polite"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/field-management.js"></script>
+</body>
+</html>

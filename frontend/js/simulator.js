@@ -7,6 +7,7 @@ const SENSORS = {
     light:    { name: 'Light', id: 'DEV-LT-005', unit: ' lux', min: 0, max: 100000, normal: 40000, low: 10000, high: 90000 }
 };
 
+const API_BASE = (window.AGRISMART_CONFIG && window.AGRISMART_CONFIG.API_BASE_URL) || 'http://localhost:5001';
 const $ = (id) => document.getElementById(id);
 let timer = null;
 let offline = false;
@@ -14,6 +15,22 @@ let offline = false;
 for (const [key, s] of Object.entries(SENSORS)) {
     $('device').add(new Option(`${s.id} (${s.name.split(' (')[0]})`, key));
 }
+
+(async function loadFields() {
+    const fieldSelect = $('field');
+    try {
+        const res = await fetch(API_BASE + '/api/fields');
+        if (!res.ok) throw new Error('Failed to load fields');
+        const list = await res.json();
+        fieldSelect.replaceChildren();
+        list.forEach((f) => {
+            const label = f.plants ? `${f.name} (${f.plants})` : f.name;
+            fieldSelect.add(new Option(label, f.name));
+        });
+    } catch (e) {
+        fieldSelect.replaceChildren(new Option('No fields available', ''));
+    }
+})();
 
 const current = () => SENSORS[$('device').value];
 

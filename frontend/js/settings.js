@@ -4,7 +4,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const API_BASE = (window.AGRISMART_CONFIG && window.AGRISMART_CONFIG.API_BASE_URL) || 'http://localhost:5001';
     const $ = id => document.getElementById(id);
     const AVAILABLE_CROPS = [['rice', 'Rice'], ['chilli', 'Chilli'], ['tomato', 'Tomato'], ['corn', 'Corn']];
-    const AVAILABLE_FIELDS = [['north-field', 'North Field'], ['greenhouse-1', 'Greenhouse 1'], ['chilli-plot', 'Chilli Plot'], ['rice-plot', 'Rice Plot'], ['east-plot', 'East Plot'], ['south-plot', 'South Plot']];
     const DEFAULTS = {
         soilCritical: 20, soilLow: 30, soilHigh: 90,
         nMin: 20, nMax: 50, pMin: 10, pMax: 35, kMin: 15, kMax: 45, phMin: 5.5, phMax: 7.0,
@@ -33,6 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let storageProblem = '';
     let settings = demoSettings();
     let cachedDevices = [];
+    let cachedFields = [];
     const lastTargets = { crop: '', field: '', sensors: '' };
     let toastTimer;
 
@@ -50,9 +50,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     async function loadSettingsFromBackend() {
         try {
-            const [loaded, devices] = await Promise.all([
+            const [loaded, devices, fields] = await Promise.all([
                 api('/api/thresholds'),
-                api('/api/devices').catch(() => [])
+                api('/api/devices').catch(() => []),
+                api('/api/fields').catch(() => [])
             ]);
             settings = {
                 defaults: loaded.defaults || clone(DEFAULTS),
@@ -62,12 +63,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 simulatorEnabled: loaded.simulatorEnabled !== false
             };
             cachedDevices = Array.isArray(devices) ? devices : [];
+            cachedFields = Array.isArray(fields) ? fields : [];
             storageProblem = '';
         } catch (error) {
             storageProblem = 'Backend settings could not be loaded. Saving is disabled until the server is reachable.';
         }
     }
     function toast(message, isError = false) {
+        if (window.AgriAlert) {
+            window.AgriAlert.toast(message, isError ? 'error' : 'success');
+            return;
+        }
         const element = $('settingsToast'); element.textContent = message;
         element.style.borderColor = isError ? 'var(--color-status-critical)' : 'var(--color-status-normal)';
         element.style.backgroundColor = isError ? 'var(--color-status-critical-bg)' : 'var(--color-status-normal-bg)';
@@ -108,7 +114,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (kind === 'defaults') return;
         let options;
         if (kind === 'crop') options = AVAILABLE_CROPS;
-        else if (kind === 'field') options = AVAILABLE_FIELDS;
+        else if (kind === 'field') {
+            options = cachedFields.map(f => [
+                f.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+                f.name
+            ]);
+        }
         else {
             const devices = cachedDevices;
             options = devices.length ? devices.map(device => [device.id, `${device.id} · ${device.name}`]) : [['SM-001', 'SM-001 · North Field Moisture A1'], ['SN-003', 'SN-003 · Rice Nutrient Probe C3'], ['AT-005', 'AT-005 · Greenhouse Temperature E5'], ['LI-007', 'LI-007 · Greenhouse Light G7'], ['MO-008', 'MO-008 · North Field Motion H8']];
@@ -204,7 +215,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
     $('resetSettingsBtn').addEventListener('click', async () => {
-        if (!window.confirm('Reset all threshold scopes and the simulator switch to demonstration defaults?')) return;
+        const ok = await window.AgriAlert.confirm({
+            title: 'Reset settings?',
+            text: 'Reset all threshold scopes and the simulator switch to demonstration defaults?',
+            confirmText: 'Yes, reset',
+            icon: 'warning'
+        });
+        if (!ok) return;
         try {
             settings = await api('/api/thresholds/reset', 'POST', {});
             renderScope();
