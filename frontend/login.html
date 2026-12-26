@@ -1,66 +1,140 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AgriSmart - Smart Agriculture & Precision Farming Management System</title>
+    <title>Sign In — AgriSmart</title>
+    <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
     <link rel="stylesheet" href="css/common.css">
     <link rel="stylesheet" href="css/login.css">
 </head>
+
 <body>
-    <div class="login-container">
-        <header class="main-header">
-            <h1 class="logo">AgriSmart</h1>
-            <h2 class="tagline">Smart Agriculture &amp; Precision Farming Management System</h2>
-        </header>
-        
-        <main class="login-form-container">
-            <!-- Login Form -->
-            <form id="loginForm" class="login-form active">
-                <div class="form-group">
-                    <label for="username">Username</label>
-                    <input type="text" id="username" name="username" required>
+    <main class="auth-split">
+        <aside class="auth-visual" aria-label="AgriSmart Overview">
+            <header class="visual-brand">
+                <div class="brand-badge" aria-hidden="true">
+                    <span class="material-symbols-outlined">eco</span>
                 </div>
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" name="password" required>
-                </div>
-                <button type="submit" class="login-btn">Login</button>
-            </form>
-            
-            <!-- Register Form (hidden by default) -->
-            <form id="registerForm" class="login-form inactive">
-                <div class="form-group">
-                    <label for="regUsername">Username</label>
-                    <input type="text" id="regUsername" name="username" required>
-                </div>
-                <div class="form-group">
-                    <label for="regEmail">Email</label>
-                    <input type="email" id="regEmail" name="email" required>
-                </div>
-                <div class="form-group">
-                    <label for="regPassword">Password</label>
-                    <input type="password" id="regPassword" name="password" required>
-                </div>
-                <div class="form-group">
-                    <label for="regConfirmPassword">Confirm Password</label>
-                    <input type="password" id="regConfirmPassword" name="confirmPassword" required>
-                </div>
-                <button type="submit" class="login-btn">Register</button>
-            </form>
-            
-            <!-- Toggle Links -->
-            <div class="toggle-section">
-                <p id="loginToggle">Already have an account? <a href="#" id="showRegisterLink">Login</a></p>
-                <p id="registerToggle" class="hidden">Don't have an account? <a href="#" id="showLoginLink">Register</a></p>
+                <span class="brand-name">AgriSmart</span>
+                <span class="brand-divider" aria-hidden="true"></span>
+                <span class="brand-system">Smart Agriculture &amp;<br>Precision Farming</span>
+            </header>
+
+            <div class="visual-tagline">
+                <h2>Greater visibility. Better control.</h2>
+                <p>Smarter farm management for a sustainable tomorrow.</p>
             </div>
-            
-            <!-- Feedback Messages -->
-            <div id="feedbackMessage" class="feedback-message"></div>
-        </main>
-    </div>
+        </aside>
+
+        <section class="auth-panel" aria-label="Authentication">
+            <div class="auth-panel-inner">
+                <div class="auth-header">
+                    <p class="auth-welcome">Welcome to</p>
+                    <h1 class="auth-title" id="authTitle">AgriSmart</h1>
+                    <p class="auth-subtitle" id="authSubtitle">Sign in to access your farm dashboard and manage your
+                        agricultural operations.</p>
+                </div>
+
+                <div id="feedbackMessage" class="feedback-message" role="status" aria-live="polite"></div>
+
+                <form id="loginForm" class="login-form active" novalidate>
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <div class="input-wrap">
+                            <input type="text" id="username" name="username" placeholder="Enter your username"
+                                autocomplete="username" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <div class="input-wrap">
+                            <input type="password" id="password" name="password" placeholder="Enter your password"
+                                autocomplete="current-password" required>
+                            <button type="button" class="toggle-pw" data-target="password" aria-label="Show password">
+                                <span class="material-symbols-outlined">visibility</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-meta">
+                        <label class="remember-check">
+                            <input type="checkbox" id="rememberMe">
+                            <span>Remember Me</span>
+                        </label>
+                        <a href="#" id="showRegisterLink" class="meta-link">Create Account</a>
+                    </div>
+
+                    <button type="submit" class="login-btn">
+                        <span>Log In</span>
+                        <span class="material-symbols-outlined btn-arrow" aria-hidden="true">arrow_forward</span>
+                    </button>
+                </form>
+
+                <form id="registerForm" class="login-form inactive" novalidate>
+                    <div class="form-group">
+                        <label for="regUsername">Username</label>
+                        <div class="input-wrap">
+                            <input type="text" id="regUsername" name="username" placeholder="Choose a username"
+                                autocomplete="username" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="regEmail">Email</label>
+                        <div class="input-wrap">
+                            <input type="email" id="regEmail" name="email" placeholder="you@example.com"
+                                autocomplete="email" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="regPassword">Password</label>
+                        <div class="input-wrap">
+                            <input type="password" id="regPassword" name="password" placeholder="Create a password"
+                                autocomplete="new-password" required>
+                            <button type="button" class="toggle-pw" data-target="regPassword"
+                                aria-label="Show password">
+                                <span class="material-symbols-outlined">visibility</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="regConfirmPassword">Confirm password</label>
+                        <div class="input-wrap">
+                            <input type="password" id="regConfirmPassword" name="confirmPassword"
+                                placeholder="Re-enter your password" autocomplete="new-password" required>
+                            <button type="button" class="toggle-pw" data-target="regConfirmPassword"
+                                aria-label="Show password">
+                                <span class="material-symbols-outlined">visibility</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="login-btn">
+                        <span>Create Account</span>
+                        <span class="material-symbols-outlined btn-arrow" aria-hidden="true">arrow_forward</span>
+                    </button>
+                </form>
+
+                <div class="toggle-section">
+                    <p id="loginToggle" class="hidden"></p>
+                    <p id="registerToggle" class="hidden">Already have an account? <a href="#" id="showLoginLink">Log
+                            In</a></p>
+                </div>
+            </div>
+
+            <footer class="auth-footer">
+                <p>&copy; 2026 AgriSmart. All rights reserved.</p>
+            </footer>
+        </section>
+    </main>
 
     <script src="js/config.js"></script>
     <script src="js/login.js"></script>
 </body>
+
 </html>

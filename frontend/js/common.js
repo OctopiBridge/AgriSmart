@@ -5,6 +5,27 @@
 (function () {
     'use strict';
 
+    function getStoredUser() {
+        for (const storage of [localStorage, sessionStorage]) {
+            try {
+                const parsed = JSON.parse(storage.getItem('user') || 'null');
+                if (parsed && parsed.username) return parsed;
+            } catch (e) { /* ignore */ }
+        }
+        return null;
+    }
+
+    function clearStoredUser() {
+        try { localStorage.removeItem('user'); } catch (e) { /* ignore */ }
+        try { sessionStorage.removeItem('user'); } catch (e) { /* ignore */ }
+    }
+
+    // Redirect unauthenticated visitors to the login page.
+    if (!getStoredUser()) {
+        window.location.replace('login.html');
+        return;
+    }
+
     const MOBILE_BREAKPOINT = 1023;
     let clockIntervalId = null;
 
@@ -214,21 +235,16 @@
         const signOutLink = document.getElementById('headerSignOut');
         if (signOutLink) {
             signOutLink.addEventListener('click', () => {
-                localStorage.removeItem('user');
+                clearStoredUser();
             });
         }
     }
 
     /**
-     * Fill header profile info with the logged-in user from localStorage.
+     * Fill header profile info with the logged-in user from storage.
      */
     function applyLoggedInUser() {
-        let user = null;
-        try {
-            user = JSON.parse(localStorage.getItem('user') || 'null');
-        } catch (e) {
-            user = null;
-        }
+        const user = getStoredUser();
         if (!user || !user.username) return;
 
         const name = String(user.username);
@@ -257,7 +273,7 @@
                 }
                 const logoutLink = event.target.closest('.sidebar-logout-link');
                 if (logoutLink) {
-                    localStorage.removeItem('user');
+                    clearStoredUser();
                 }
             });
         }

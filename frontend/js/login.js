@@ -27,6 +27,8 @@ document.addEventListener('DOMContentLoaded', function() {
         registerForm.classList.add('active');
         loginToggle.classList.add('hidden');
         registerToggle.classList.remove('hidden');
+        const subtitle = document.getElementById('authSubtitle');
+        if (subtitle) subtitle.textContent = 'Create your account to start monitoring fields and automating farm operations.';
     }
     
     // Toggle to login view
@@ -37,7 +39,22 @@ document.addEventListener('DOMContentLoaded', function() {
         registerForm.classList.add('inactive');
         registerToggle.classList.add('hidden');
         loginToggle.classList.remove('hidden');
+        const subtitle = document.getElementById('authSubtitle');
+        if (subtitle) subtitle.textContent = 'Sign in to access your farm dashboard and manage your agricultural operations.';
     }
+
+    // Password visibility toggles
+    document.querySelectorAll('.toggle-pw').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            const input = document.getElementById(btn.dataset.target);
+            if (!input) return;
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            const icon = btn.querySelector('.material-symbols-outlined');
+            if (icon) icon.textContent = isHidden ? 'visibility_off' : 'visibility';
+            btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+        });
+    });
     
     // Handle login form submission
     loginForm.addEventListener('submit', async function(e) {
@@ -63,7 +80,11 @@ document.addEventListener('DOMContentLoaded', function() {
             const data = await response.json();
             
             if (data.success) {
-                localStorage.setItem('user', JSON.stringify(data.user));
+                const rememberMe = document.getElementById('rememberMe');
+                const storage = (rememberMe && !rememberMe.checked) ? sessionStorage : localStorage;
+                localStorage.removeItem('user');
+                sessionStorage.removeItem('user');
+                storage.setItem('user', JSON.stringify(data.user));
                 window.location.href = 'dashboard.html';
             } else {
                 showFeedback(data.error || 'Login failed', false);
