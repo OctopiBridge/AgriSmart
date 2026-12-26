@@ -1,11 +1,12 @@
-"""Sensor reading routes, registered from app.py."""
-import os
-import sqlite3
+"""Sensor reading routes and threshold event processing, registered from app.py."""
 from contextlib import closing
 
 from flask import Blueprint, jsonify, request
 
-DATABASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'database', 'app.db')
+from db import get_db_connection
+from operations import apply_pump_action
+from thresholds_alerts import get_effective_thresholds
+
 readings_bp = Blueprint('readings', __name__)
 
 # Allowed range for each sensor
@@ -14,16 +15,64 @@ LIMITS = {'soil_moisture': (0, 100), 'soil_nitrogen': (0, 500), 'soil_phosphorus
           'light': (0, 150000), 'motion': (0, 1)}
 
 
-def connect():
-    os.makedirs(os.path.dirname(DATABASE), exist_ok=True)
-    conn = sqlite3.connect(DATABASE)
-    conn.row_factory = sqlite3.Row
-    conn.execute('''CREATE TABLE IF NOT EXISTS sensor_readings (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        sensor_type TEXT NOT NULL, field_name TEXT NOT NULL,
-        value REAL NOT NULL, source TEXT NOT NULL,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)''')
-    return conn
+def _process_reading_events(conn, sensor, field, value):
+    """Evaluate a reading against configured thresholds, log alerts, and trigger auto-operations."""
+    cfg = get_effective_thresholds(conn, field)
+    created_alerts = []
+
+    def record_alert(category, severity, message, threshold_val):
+        cursor = conn.execute(
+            '''INSERT INTO alerts (sensor_type, field_name, category, severity, message, value, threshold_value)
+               VALUES (?, ?, ?, ?, ?, ?, ?)''',
+            (sensor, field, category, severity, message, value, threshold_val),
+        )
+        created_alerts.append(cursor.lastrowid)
+
+    if sensor == 'soil_moisture':
+        if value <= cfg['soilCritical']:
+            record_alert('Moisture', 'critical', f'Field {field} soil moisture critical ({value}%)', cfg['soilCritical'])
+            apply_pump_action(
+                conn, field, action='start', mode='auto',
+                performed_by='Auto-Irrigation',
+                notes=f'Auto-started: soil moisture {value}% <= {cfg["soilCritical"]}%',
+            )
+        elif value <= cfg['soilLow']:
+            record_alert('Moisture', 'warning', f'Field {field} soil moisture low ({value}%)', cfg['soilLow'])
+        elif value > cfg['soilHigh']:
+            record_alert('Moisture', 'warning', f'Field {field} soil moisture high ({value}%)', cfg['soilHigh'])
+            apply_pump_action(
+                conn, field, action='stop', mode='auto',
+                performed_by='Auto-Irrigation',
+                notes=f'Auto-stopped: soil moisture {value}% > {cfg["soilHigh"]}%',
+            )
+    elif sensor == 'air_temperature':
+        if value < cfg['tempLow']:
+            record_alert('Temperature', 'warning', f'Field {field} air temperature low ({value} °C)', cfg['tempLow'])
+        elif value > cfg['tempHigh']:
+            record_alert('Temperature', 'critical', f'Field {field} air temperature high ({value} °C)', cfg['tempHigh'])
+    elif sensor == 'soil_nitrogen':
+        if value < cfg['nMin']:
+            record_alert('Nutrient', 'warning', f'Field {field} nitrogen low ({value} mg/kg)', cfg['nMin'])
+        elif value > cfg['nMax']:
+            record_alert('Nutrient', 'warning', f'Field {field} nitrogen high ({value} mg/kg)', cfg['nMax'])
+    elif sensor == 'soil_phosphorus':
+        if value < cfg['pMin']:
+            record_alert('Nutrient', 'warning', f'Field {field} phosphorus low ({value} mg/kg)', cfg['pMin'])
+        elif value > cfg['pMax']:
+            record_alert('Nutrient', 'warning', f'Field {field} phosphorus high ({value} mg/kg)', cfg['pMax'])
+    elif sensor == 'soil_potassium':
+        if value < cfg['kMin']:
+            record_alert('Nutrient', 'warning', f'Field {field} potassium low ({value} mg/kg)', cfg['kMin'])
+        elif value > cfg['kMax']:
+            record_alert('Nutrient', 'warning', f'Field {field} potassium high ({value} mg/kg)', cfg['kMax'])
+    elif sensor == 'soil_ph':
+        if value < cfg['phMin'] or value > cfg['phMax']:
+            bound = cfg['phMin'] if value < cfg['phMin'] else cfg['phMax']
+            record_alert('Nutrient', 'warning', f'Field {field} soil pH out of range ({value})', bound)
+    elif sensor == 'motion' and value >= 1:
+        record_alert('Motion', 'warning', f'Field {field} motion detected', 1)
+
+    return created_alerts
 
 
 @readings_bp.route('/api/readings', methods=['POST'])
@@ -39,15 +88,16 @@ def add_reading():
     if (not low <= value <= high
             or field not in ('A', 'B', 'C', 'D') or source not in ('manual', 'simulation')):
         return jsonify({'error': 'invalid reading'}), 400
-    with closing(connect()) as conn, conn:
+    with closing(get_db_connection()) as conn, conn:
         conn.execute('INSERT INTO sensor_readings (sensor_type, field_name, value, source) '
                      'VALUES (?, ?, ?, ?)', (sensor, field, value, source))
-    return jsonify({'success': True}), 201
+        alert_ids = _process_reading_events(conn, sensor, field, value)
+    return jsonify({'success': True, 'alertsCreated': len(alert_ids)}), 201
 
 
 @readings_bp.route('/api/readings', methods=['GET'])
 def list_readings():
-    with closing(connect()) as conn:
+    with closing(get_db_connection()) as conn:
         rows = conn.execute(
             "SELECT sensor_type, field_name, value, source, created_at, "
             "strftime('%s','now') - strftime('%s', created_at) AS age "
@@ -59,7 +109,7 @@ def list_readings():
 def history():
     minutes = min(max(request.args.get('minutes', 15, type=int), 1), 10080)
     size = minutes * 2  # seconds per point, giving about 30 points
-    with closing(connect()) as conn:
+    with closing(get_db_connection()) as conn:
         rows = conn.execute(
             "SELECT sensor_type, field_name, CAST(strftime('%s', created_at) AS INTEGER) / ? AS t, "
             "AVG(value) AS avg, MAX(value) AS max, SUM(value) AS total "

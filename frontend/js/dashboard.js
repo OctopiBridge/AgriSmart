@@ -4,10 +4,11 @@ document.addEventListener('DOMContentLoaded', function () {
     'use strict';
 
     let user = null;
-    try {
-        user = JSON.parse(localStorage.getItem('user') || 'null');
-    } catch (e) {
-        user = null;
+    for (const storage of [localStorage, sessionStorage]) {
+        try {
+            const parsed = JSON.parse(storage.getItem('user') || 'null');
+            if (parsed && parsed.username) { user = parsed; break; }
+        } catch (e) { /* ignore */ }
     }
 
     const username = (user && user.username) || 'Farmer';
@@ -26,6 +27,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (logoutBtn) {
         logoutBtn.addEventListener('click', function () {
             localStorage.removeItem('user');
+            sessionStorage.removeItem('user');
         });
     }
 });

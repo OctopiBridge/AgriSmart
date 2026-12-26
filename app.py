@@ -7,57 +7,22 @@ import os
 import sqlite3
 from flask import Flask, request, jsonify
 from flask_cors import CORS
+from werkzeug.security import generate_password_hash, check_password_hash
+import db
+from db import get_db_connection, init_db
 from readings import readings_bp
+from devices import devices_bp
+from thresholds_alerts import thresholds_alerts_bp
+from operations import operations_bp
 
 app = Flask(__name__)
 
-BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-DATABASE = os.path.join(BASE_DIR, 'database', 'app.db')
+BASE_DIR = db.BASE_DIR
+DATABASE = db.DATABASE
 
 # Allow the frontend (running on a different server/origin) to call this API.
 CORS_ORIGINS = os.environ.get('CORS_ORIGINS', '*')
 CORS(app, resources={r'/api/*': {'origins': CORS_ORIGINS.split(',')}})
-
-
-def get_db_connection():
-    """Create database connection with row factory."""
-    conn = sqlite3.connect(DATABASE)
-    conn.row_factory = sqlite3.Row
-    return conn
-
-
-def init_db():
-    """Initialize the database with required tables."""
-    os.makedirs(os.path.dirname(DATABASE), exist_ok=True)
-    conn = get_db_connection()
-    cursor = conn.cursor()
-
-    # Create users table
-    cursor.execute('''
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username TEXT UNIQUE NOT NULL,
-            password TEXT NOT NULL,
-            email TEXT,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )
-    ''')
-
-    # Create farms table
-    cursor.execute('''
-        CREATE TABLE IF NOT EXISTS farms (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id INTEGER,
-            farm_name TEXT NOT NULL,
-            location TEXT,
-            size REAL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (user_id) REFERENCES users (id)
-        )
-    ''')
-
-    conn.commit()
-    conn.close()
 
 
 @app.route('/health')
@@ -78,11 +43,11 @@ def api_login():
 
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('SELECT * FROM users WHERE username = ? AND password = ?', (username, password))
+    cursor.execute('SELECT * FROM users WHERE username = ?', (username,))
     user = cursor.fetchone()
     conn.close()
 
-    if user:
+    if user and check_password_hash(user['password'], password):
         safe_user = dict(user)
         safe_user.pop('password', None)
         return jsonify({'success': True, 'user': safe_user}), 200
@@ -101,12 +66,14 @@ def api_register():
     if not username or not password or not email:
         return jsonify({'success': False, 'error': 'Username, password and email are required'}), 400
 
+    hashed_password = generate_password_hash(password)
+
     conn = get_db_connection()
     try:
         cursor = conn.cursor()
         cursor.execute(
             'INSERT INTO users (username, password, email) VALUES (?, ?, ?)',
-            (username, password, email)
+            (username, hashed_password, email)
         )
         conn.commit()
         user_id = cursor.lastrowid
@@ -117,6 +84,12 @@ def api_register():
         conn.close()
 
 app.register_blueprint(readings_bp)
+app.register_blueprint(devices_bp)
+app.register_blueprint(thresholds_alerts_bp)
+app.register_blueprint(operations_bp)
+
+# Ensure database tables and defaults exist even when imported by WSGI/test runners.
+init_db()
 
 if __name__ == '__main__':
     # Ensure required directories exist
