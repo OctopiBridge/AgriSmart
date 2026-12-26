@@ -119,7 +119,7 @@
         const hourStr = parts.hour === '24' ? '00' : parts.hour;
         const timeStr = `${hourStr}:${parts.minute}:${parts.second}`;
 
-        clockEl.textContent = `${timeStr} +05:30`;
+        clockEl.textContent = `${dateStr} ${timeStr}`;
         clockEl.setAttribute('datetime', `${dateStr}T${timeStr}+05:30`);
         clockEl.setAttribute('title', `${dateStr} ${timeStr} +05:30 (Sri Lanka)`);
     }
