@@ -119,7 +119,7 @@
         const hourStr = parts.hour === '24' ? '00' : parts.hour;
         const timeStr = `${hourStr}:${parts.minute}:${parts.second}`;
 
-        clockEl.textContent = `${timeStr} +05:30`;
+        clockEl.textContent = `${dateStr} ${timeStr}`;
         clockEl.setAttribute('datetime', `${dateStr}T${timeStr}+05:30`);
         clockEl.setAttribute('title', `${dateStr} ${timeStr} +05:30 (Sri Lanka)`);
     }
@@ -307,6 +307,111 @@
             new CustomEvent('smartagri:layout-ready', { detail: { activePage } })
         );
     }
+
+    // SweetAlert-style confirm modal and toast notifications
+    const ICON_MAP = {
+        warning: 'warning',
+        danger: 'delete_forever',
+        success: 'check_circle',
+        info: 'info'
+    };
+
+    function swalConfirm({
+        title = 'Are you sure?',
+        text = '',
+        confirmText = 'Confirm',
+        cancelText = 'Cancel',
+        icon = 'warning'
+    } = {}) {
+        return new Promise((resolve) => {
+            const overlay = document.createElement('div');
+            overlay.className = 'agri-swal-overlay';
+            overlay.setAttribute('role', 'alertdialog');
+            overlay.setAttribute('aria-modal', 'true');
+
+            const box = document.createElement('div');
+            box.className = 'agri-swal-box';
+
+            const iconWrap = document.createElement('div');
+            iconWrap.className = `agri-swal-icon is-${icon}`;
+            const iconEl = document.createElement('span');
+            iconEl.className = 'material-symbols-outlined';
+            iconEl.setAttribute('aria-hidden', 'true');
+            iconEl.textContent = ICON_MAP[icon] || 'help';
+            iconWrap.append(iconEl);
+
+            const titleEl = document.createElement('h3');
+            titleEl.className = 'agri-swal-title';
+            titleEl.textContent = title;
+
+            const textEl = document.createElement('p');
+            textEl.className = 'agri-swal-text';
+            textEl.textContent = text;
+
+            const actions = document.createElement('div');
+            actions.className = 'agri-swal-actions';
+
+            const cancelBtn = document.createElement('button');
+            cancelBtn.type = 'button';
+            cancelBtn.className = 'agri-swal-btn is-cancel';
+            cancelBtn.textContent = cancelText;
+
+            const confirmBtn = document.createElement('button');
+            confirmBtn.type = 'button';
+            confirmBtn.className = `agri-swal-btn is-confirm${icon === 'danger' ? ' is-danger' : ''}`;
+            confirmBtn.textContent = confirmText;
+
+            actions.append(cancelBtn, confirmBtn);
+            box.append(iconWrap, titleEl, textEl, actions);
+            overlay.append(box);
+            document.body.append(overlay);
+
+            const finish = (result) => {
+                document.removeEventListener('keydown', onKeyDown);
+                overlay.remove();
+                resolve(result);
+            };
+            const onKeyDown = (e) => {
+                if (e.key === 'Escape') finish(false);
+            };
+
+            document.addEventListener('keydown', onKeyDown);
+            overlay.addEventListener('click', (e) => { if (e.target === overlay) finish(false); });
+            cancelBtn.addEventListener('click', () => finish(false));
+            confirmBtn.addEventListener('click', () => finish(true));
+            confirmBtn.focus();
+        });
+    }
+
+    function swalToast(message, type = 'success') {
+        let stack = document.getElementById('agriSwalToastStack');
+        if (!stack) {
+            stack = document.createElement('div');
+            stack.id = 'agriSwalToastStack';
+            stack.className = 'agri-swal-toast-stack';
+            document.body.append(stack);
+        }
+        const toast = document.createElement('div');
+        toast.className = `agri-swal-toast${type === 'error' ? ' is-error' : ''}`;
+        toast.setAttribute('role', 'status');
+
+        const icon = document.createElement('span');
+        icon.className = 'material-symbols-outlined';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = type === 'error' ? 'error' : 'check_circle';
+
+        const text = document.createElement('span');
+        text.textContent = message;
+
+        toast.append(icon, text);
+        stack.append(toast);
+        setTimeout(() => toast.remove(), 3200);
+    }
+
+    window.AgriAlert = {
+        confirm: swalConfirm,
+        toast: swalToast
+    };
 
     // Expose a minimal API for page-specific scripts
     window.SmartAgriLayout = {

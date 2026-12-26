@@ -1,8 +1,10 @@
 /* Analytics page: simulated data drawn as inline SVG */
 (function () {
+    const API_BASE = (window.AGRISMART_CONFIG && window.AGRISMART_CONFIG.API_BASE_URL) || 'http://localhost:5001';
     const $ = (id) => document.getElementById(id);
     const GREEN = '#15803D', DARK = '#0F5238', RED = '#B91C1C', GREY = '#57534E', ORANGE = '#B45309', BLUE = '#0E7490';
-    const FIELDS = { A: [48, GREEN], B: [26, RED], C: [65, DARK], D: [40, GREY] };
+    const PALETTE = [GREEN, RED, DARK, GREY, BLUE, ORANGE];
+    let FIELDS = {};
     let empty = false;
 
     // Repeatable fake series that ends on the given value
@@ -36,27 +38,28 @@
     function render() {
         const week = $('range').value === '168';
         const picked = Object.entries(FIELDS).filter(([name]) => !$('field').value || name === $('field').value);
-        const average = picked.reduce((sum, [, f]) => sum + f[0], 0) / picked.length;
+        const average = picked.length ? picked.reduce((sum, [, f]) => sum + f[0], 0) / picked.length : 0;
         const temp = [21.4, 22, 23.5, 26, 30, 32.5, 34.2, 33, 31.5, 29];
         const period = week ? 'last 7 days' : 'last 24 hours';
+        const firstField = picked[0]?.[0] || '—';
 
         $('kpis').innerHTML =
             kpi('Average moisture', average.toFixed(1) + '%', 'Latest readings') +
-            kpi('Peak temperature', '34.2 °C', 'Field B') +
+            kpi('Peak temperature', '34.2 °C', firstField) +
             kpi('Estimated sunlight hours', week ? '51.8 hrs' : '7.4 hrs', 'Above 10,000 lx') +
             kpi('Total events', week ? 34 : 9, period);
 
         $('charts').innerHTML =
             card('Soil moisture per field', 'Volumetric %, ' + period,
-                lines(picked.map(([name, f]) => ({ name: 'Field ' + name, color: f[1], data: series(f[0], week ? 7 : 2) }))) +
-                `<small>${picked.map(([n, f]) => `<span style="color:${f[1]}">●</span> Field ${n} (${f[0]}%)`).join(' · ')}</small>`) +
+                (picked.length ? lines(picked.map(([name, f]) => ({ name, color: f[1], data: series(f[0], week ? 7 : 2) }))) : '<p>No fields configured.</p>') +
+                `<small>${picked.map(([n, f]) => `<span style="color:${f[1]}">●</span> ${n} (${f[0]}%)`).join(' · ')}</small>`) +
             card('Soil nutrients (NPK) and pH', 'N, P, K in mg/kg',
                 lines([{ name: 'N', color: ORANGE, data: series(142, 4) }, { name: 'P', color: GREY, data: series(38, 3) }, { name: 'K', color: DARK, data: series(186, 5) }]) +
                 '<small>N 142 · P 38 · K 186 · pH 6.4</small>') +
             card('Air temperature (°C)', 'Canopy temperature', lines([{ name: 'Temperature', color: ORANGE, data: temp }]) + '<small>Min 21.4 °C · Max 34.2 °C</small>') +
             card('Light intensity (lux)', 'Solar irradiance curve', lines([{ name: 'Lux', color: ORANGE, data: [6, 9, 45, 78, 98.5, 80, 40, 8] }]) + '<small>06:00 to 18:00 · Peak 98.5k lx</small>') +
             card('Motion detections per hour', 'Perimeter and animal triggers', bars([2, 3, 1, 4, 2, 5, 3], [DARK, DARK, DARK, ORANGE], ['12', '13', '14', '15', '16', '18', '19'])) +
-            card('Latest moisture by field', 'Side-by-side comparison', bars(picked.map(([, f]) => f[0]), picked.map(([, f]) => f[1]), picked.map(([n, f]) => `${n}: ${f[0]}%`))) +
+            card('Latest moisture by field', 'Side-by-side comparison', picked.length ? bars(picked.map(([, f]) => f[0]), picked.map(([, f]) => f[1]), picked.map(([n, f]) => `${n}: ${f[0]}%`)) : '<p>No fields configured.</p>') +
             card('Events by category', 'Logged alerts', donut([['Moisture and offline', 2, DARK], ['Light and temp', 3, ORANGE], ['Nutrient and motion', 4, RED]])) +
             card('Device health', 'Registered simulated nodes', donut([['Online', 16, GREEN], ['Maintenance', 2, ORANGE], ['Offline', 1, RED], ['Inactive', 1, GREY]])) +
             card('Irrigation duration per day', 'Runtime in minutes', bars([30, 42, 22, 50, 35, 20, 42], [BLUE], ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']));
@@ -69,12 +72,28 @@
     $('field').addEventListener('change', render);
     $('emptyBtn').addEventListener('click', () => { empty = !empty; render(); });
     $('exportBtn').addEventListener('click', () => {
-        const rows = Object.entries(FIELDS).filter(([n]) => !$('field').value || n === $('field').value).map(([n, f]) => `Field ${n},${f[0]}`);
+        const rows = Object.entries(FIELDS).filter(([n]) => !$('field').value || n === $('field').value).map(([n, f]) => `${n},${f[0]}`);
         const link = document.createElement('a');
         link.href = URL.createObjectURL(new Blob([['field,latest_moisture_percent', ...rows].join('\n')], { type: 'text/csv' }));
         link.download = 'analytics.csv';
         link.click();
         URL.revokeObjectURL(link.href);
     });
-    render();
+    (async function init() {
+        try {
+            const res = await fetch(API_BASE + '/api/fields');
+            if (res.ok) {
+                const list = await res.json();
+                const select = $('field');
+                select.replaceChildren(new Option('All fields', ''));
+                const sampleValues = [48, 26, 65, 40, 52, 35];
+                FIELDS = {};
+                list.forEach((f, idx) => {
+                    FIELDS[f.name] = [sampleValues[idx % sampleValues.length], PALETTE[idx % PALETTE.length]];
+                    select.add(new Option(f.name, f.name));
+                });
+            }
+        } catch (e) { /* keep empty if offline */ }
+        render();
+    })();
 })();

@@ -37,7 +37,8 @@ document.addEventListener('DOMContentLoaded', () => {
             ...type,
             defaultUnit: type.defaultUnit || [...new Set(type.readings.map(metric => metric.unit))].join(' / ')
         }));
-        let devices =[];
+        let devices = [];
+        let managedFields = [];
         let page = 1;
         const pageSize = 6;
         let selectedDeviceId = null;
@@ -56,15 +57,17 @@ document.addEventListener('DOMContentLoaded', () => {
 }
     async function loadFromBackend() {
         try {
-            const [loadedTypes, loadedDevices] = await Promise.all([
+            const [loadedTypes, loadedDevices, loadedFields] = await Promise.all([
                 api('/api/device-types'),
-                api('/api/devices')
+                api('/api/devices'),
+                api('/api/fields').catch(() => [])
             ]);
             types = loadedTypes.map(type => ({
                 ...type,
                 defaultUnit: type.defaultUnit || [...new Set((type.readings || []).map(metric => metric.unit))].join(' / ')
             }));
             devices = loadedDevices;
+            managedFields = Array.isArray(loadedFields) ? loadedFields.map(f => f.name) : [];
         } catch (error) {
             showToast('Could not load devices from backend: ' + error.message);
         }
@@ -72,7 +75,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const getType = id => types.find(type => type.id === id);
 const unitLabel = type => type?.defaultUnit || (type ? [...new Set(type.readings.map(metric => metric.unit))].join(' / ') : '—');
 
-function showToast(message) {
+function showToast(message, type = 'success') {
+    if (window.AgriAlert) {
+        window.AgriAlert.toast(message, type);
+        return;
+    }
     const toast = $('deviceToast');
     toast.textContent = message;
     toast.classList.add('is-visible');
@@ -94,7 +101,7 @@ function refreshTypeFilters() {
 }
 function refreshFieldFilter() {
     const current = $('fieldFilter').value;
-    const values = [...new Set(types.flatMap(t => t.fields))].sort((a, b) => a.localeCompare(b));
+    const values = [...new Set(managedFields)].sort((a, b) => a.localeCompare(b));
     addOptions($('fieldFilter'), values, 'All fields', current);
 }
 function refreshFormTypeOptions(currentTypeId = '') {
@@ -104,9 +111,9 @@ function refreshFormTypeOptions(currentTypeId = '') {
 }
 function refreshFormFields(selected = '') {
     const type = getType($('deviceType').value);
-    const fields = [...(type?.fields || [])];
+    const fields = managedFields.length ? [...managedFields] : [...(type?.fields || [])];
     if (selected && !fields.includes(selected)) fields.push(selected);
-    addOptions($('deviceField'), fields.map(field => ({ value: field, label: field + (type?.fields.includes(field) ? '' : ' (existing assignment)') })), '', selected || type?.fields[0] || '');
+    addOptions($('deviceField'), fields.map(field => ({ value: field, label: field })), '', selected || fields[0] || '');
     const container = $('deviceReadingInputs');
     container.replaceChildren();
     (type?.readings || []).forEach(metric => {
@@ -162,16 +169,25 @@ function renderTable() {
         const unit = document.createElement('td'); unit.textContent = unitLabel(type); row.append(unit);
         const seen = document.createElement('td'); seen.textContent = formatLastSeen(device.lastSeen); row.append(seen);
         const actions = document.createElement('td'); actions.className = 'dm-actions';
-        [['Details', 'details'], ['Edit', 'edit'], ['Deactivate', 'deactivate']].forEach(([label, action]) => {
+        [['Details', 'details', 'visibility'], ['Edit', 'edit', 'edit'], ['Deactivate', 'deactivate', 'block']].forEach(([label, action, iconName]) => {
             if (action === 'deactivate' && device.status === 'Inactive') return;
-            const button = document.createElement('button'); button.type = 'button'; button.className = `dm-action-btn${action === 'deactivate' ? ' danger' : ''}`; button.textContent = label; button.dataset.action = action; button.dataset.deviceId = device.id;
-            if (action === 'deactivate') button.setAttribute('aria-label', `Deactivate ${device.name}`);
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = `fm-icon-action${action === 'deactivate' ? ' danger' : ''}`;
+            button.title = `${label} ${device.name}`;
+            button.setAttribute('aria-label', `${label} ${device.name}`);
+            button.dataset.action = action;
+            button.dataset.deviceId = device.id;
+            const icon = document.createElement('span');
+            icon.className = 'material-symbols-outlined';
+            icon.setAttribute('aria-hidden', 'true');
+            icon.textContent = iconName;
+            button.append(icon);
             actions.append(button);
         });
         row.append(actions); tbody.append(row);
     });
     $('deviceEmpty').classList.toggle('hidden', rows.length > 0);
-    $('deviceCount').textContent = `(${rows.length})`;
     renderPagination(rows.length, pages);
 }
 function renderPagination(total, pages) {
@@ -180,9 +196,9 @@ function renderPagination(total, pages) {
     const addPage = (label, next, disabled, current = false) => {
         const button = document.createElement('button'); button.type = 'button'; button.className = 'dm-page-btn'; button.textContent = label; button.disabled = disabled; if (current) button.setAttribute('aria-current', 'page'); button.addEventListener('click', () => { page = next; renderTable(); }); nav.append(button);
     };
-    addPage('Previous', page - 1, page <= 1);
+    addPage('‹ Previous', page - 1, page <= 1);
     for (let index = 1; index <= pages; index += 1) addPage(String(index), index, false, index === page);
-    addPage('Next', page + 1, page >= pages);
+    addPage('Next ›', page + 1, page >= pages);
 }
 function refreshAll() { refreshTypeFilters(); refreshFieldFilter(); renderTable(); }
 function openDialog(dialog, overlay, focusTarget) {
@@ -237,7 +253,15 @@ function renderTypeList() {
         const button = document.createElement('button'); button.type = 'button'; button.className = 'dm-action-btn'; button.textContent = type.active ? 'Deactivate type' : 'Activate type';
         button.title = !type.active && inUse ? 'Existing devices and history are preserved; activate this type to make it available for new devices.' : (type.active && inUse ? 'This type is in use; it will be retained as inactive.' : 'Change type availability');
             button.addEventListener('click', async () => {
-                if (type.active && !window.confirm(`Mark ${type.name} inactive? Existing device records and history will be preserved.`)) return;
+                if (type.active) {
+                    const ok = await window.AgriAlert.confirm({
+                        title: `Deactivate ${type.name}?`,
+                        text: 'Existing device records and history will be preserved.',
+                        confirmText: 'Deactivate',
+                        icon: 'warning'
+                    });
+                    if (!ok) return;
+                }
                 const nextActive = !Boolean(type.active);
                     try {
                         const updated = await api(`/api/device-types/${encodeURIComponent(type.id)}/status`, 'PATCH', { active: nextActive });
@@ -251,8 +275,14 @@ function renderTypeList() {
                 }); row.append(button);
             const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'dm-action-btn danger'; remove.textContent = 'Delete'; remove.title = inUse ? 'Deletion unavailable because devices use this type. Edit or deactivate it instead.' : 'Delete unused type';
                 remove.addEventListener('click', async () => {
-                    if (devices.some(device => device.typeId === type.id)) { showToast('This type is in use. Edit or deactivate it instead.'); return; }
-                    if (!window.confirm(`Delete unused device type “${type.name}”? This cannot be undone.`)) return;
+                    if (devices.some(device => device.typeId === type.id)) { showToast('This type is in use. Edit or deactivate it instead.', 'error'); return; }
+                    const ok = await window.AgriAlert.confirm({
+                        title: 'Delete device type?',
+                        text: `Delete unused device type “${type.name}”? This cannot be undone.`,
+                        confirmText: 'Yes, delete',
+                        icon: 'danger'
+                    });
+                    if (!ok) return;
                     try {
                         await api(`/api/device-types/${encodeURIComponent(type.id)}`, 'DELETE');
                         types = types.filter(item => item.id !== type.id);
@@ -336,7 +366,13 @@ function renderTypeList() {
                 if (button.dataset.action === 'details') openDrawer(device);
                 if (button.dataset.action === 'edit') openDeviceForm(device);
                 if (button.dataset.action === 'deactivate') {
-                    if (!window.confirm(`Deactivate ${device.name}? The device and its history will be retained.`)) return;
+                    const ok = await window.AgriAlert.confirm({
+                        title: `Deactivate ${device.name}?`,
+                        text: 'The device and its history will be retained.',
+                        confirmText: 'Deactivate',
+                        icon: 'warning'
+                    });
+                    if (!ok) return;
                     try {
                         const updated = await api(`/api/devices/${encodeURIComponent(device.id)}/deactivate`, 'PATCH', {});
                         devices = devices.map(item => item.id === device.id ? updated : item);

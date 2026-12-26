@@ -14,8 +14,7 @@
         tank: 72,
         light: false,
         alarmStatus: 'Armed, idle',
-        fields: ['A (Tomato)', 'B (Chilli)', 'C (Rice)', 'D (Mixed vegetables)']
-            .map((n) => ({ name: 'Field ' + n, startedAt: null })),
+        fields: [],
         history: []
     };
 

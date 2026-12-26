@@ -12,6 +12,7 @@ import db
 from db import get_db_connection, init_db
 from readings import readings_bp
 from devices import devices_bp
+from fields import fields_bp
 from thresholds_alerts import thresholds_alerts_bp
 from operations import operations_bp
 
@@ -85,6 +86,7 @@ def api_register():
 
 app.register_blueprint(readings_bp)
 app.register_blueprint(devices_bp)
+app.register_blueprint(fields_bp)
 app.register_blueprint(thresholds_alerts_bp)
 app.register_blueprint(operations_bp)
 

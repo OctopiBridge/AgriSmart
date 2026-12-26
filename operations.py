@@ -16,6 +16,22 @@ def _now_hms():
     return datetime.now().strftime('%H:%M:%S')
 
 
+def _sync_fields_with_db(conn, existing_fields):
+    """Build the operations field list from the fields table while preserving startedAt."""
+    running_map = {f['name']: f.get('startedAt') for f in existing_fields if isinstance(f, dict) and f.get('name')}
+    db_rows = conn.execute('SELECT name, plants FROM fields ORDER BY id ASC').fetchall()
+    if not db_rows:
+        return existing_fields
+    synced = []
+    for r in db_rows:
+        label = f"{r['name']} ({r['plants']})" if r['plants'] else r['name']
+        started = running_map.get(label)
+        if started is None:
+            started = running_map.get(r['name'])
+        synced.append({'name': label, 'startedAt': started})
+    return synced
+
+
 def _get_state_row(conn):
     row = conn.execute('SELECT * FROM operations_state WHERE id = 1').fetchone()
     if not row:
@@ -29,6 +45,7 @@ def _get_state_row(conn):
 
 def _build_operations_payload(conn):
     state_row = _get_state_row(conn)
+    synced_fields = _sync_fields_with_db(conn, json.loads(state_row['fields_json']))
     history_rows = conn.execute(
         'SELECT * FROM operations_history ORDER BY id DESC LIMIT 100'
     ).fetchall()
@@ -36,7 +53,7 @@ def _build_operations_payload(conn):
         'tank': state_row['tank'],
         'light': bool(state_row['light']),
         'alarmStatus': state_row['alarm_status'],
-        'fields': json.loads(state_row['fields_json']),
+        'fields': synced_fields,
         'history': [
             {
                 'id': r['id'],
@@ -72,15 +89,21 @@ def _stop_field_pump(conn, field_obj, now_ms):
 def apply_pump_action(conn, field_match, action='toggle', mode='manual', performed_by='Operator', notes=''):
     """Start, stop, or toggle a field's irrigation pump within an existing DB connection."""
     state_row = _get_state_row(conn)
-    fields = json.loads(state_row['fields_json'])
+    fields = _sync_fields_with_db(conn, json.loads(state_row['fields_json']))
     tank = state_row['tank']
     now_ms = int(time.time() * 1000)
 
     target = None
     for f in fields:
-        if f['name'] == field_match or f['name'].startswith(f'Field {field_match} '):
+        if (f['name'] == field_match
+                or f['name'].startswith(f'{field_match} (')
+                or f['name'].startswith(f'Field {field_match} ')):
             target = f
             break
+    if target is None and field_match in ('A', 'B', 'C', 'D') and fields:
+        idx = ord(field_match) - ord('A')
+        if 0 <= idx < len(fields):
+            target = fields[idx]
     if target is None:
         return None, 'Unknown field'
 

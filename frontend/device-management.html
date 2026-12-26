@@ -19,7 +19,7 @@
                 <section class="dash-hero">
                     <div>
                         <h1>Device Management</h1>
-                        <p>Configure device types and manage your field devices. Changes are saved in this browser for demonstration.</p>
+                        <p>Configure device types and manage your field devices.</p>
                     </div>
                     <div class="dm-hero-actions">
                         <button class="dash-btn dm-btn-secondary" id="manageTypesBtn" type="button">Manage device types</button>
@@ -34,16 +34,15 @@
                     <label><span class="sr-only">Filter by status</span><select id="statusFilter"><option value="">All statuses</option></select></label>
                 </section>
 
-                <section class="dash-section dm-table-section" aria-labelledby="deviceListHeading">
-                    <div class="dash-section-head"><h2 id="deviceListHeading">Devices <span class="dm-count" id="deviceCount"></span></h2><span class="dm-demo-note">Demonstration data · browser-local</span></div>
-                    <article class="ui-card dash-table-wrap">
-                        <table class="dash-table dm-table">
-                            <thead><tr><th scope="col">Device ID</th><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Field</th><th scope="col">Status</th><th scope="col">Latest reading</th><th scope="col">Unit</th><th scope="col">Last seen</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+                <section class="dash-section dm-table-section" aria-label="Devices table">
+                    <article class="ui-card dash-table-wrap fm-table-wrap">
+                        <table class="dash-table dm-table fm-table">
+                            <thead><tr><th scope="col">Device ID</th><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Field</th><th scope="col">Status</th><th scope="col">Latest reading</th><th scope="col">Unit</th><th scope="col">Last seen</th><th scope="col">Actions</th></tr></thead>
                             <tbody id="deviceTableBody"></tbody>
                         </table>
                         <div class="dm-empty hidden" id="deviceEmpty">No devices match these filters.</div>
                     </article>
-                    <nav class="dm-pagination" id="devicePagination" aria-label="Device pages"></nav>
+                    <nav class="dm-pagination fm-pagination" id="devicePagination" aria-label="Device pages"></nav>
                 </section>
             </main>
             <div id="footer-container"></div>
