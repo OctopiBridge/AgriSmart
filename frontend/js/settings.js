@@ -1,7 +1,7 @@
 /* Frontend-only Settings demonstration. No role authorization or backend persistence. */
 document.addEventListener('DOMContentLoaded', () => {
     'use strict';
-    const STORAGE_KEY = 'agrismart.demo.settings.v1';
+    const API_BASE = (window.AGRISMART_CONFIG && window.AGRISMART_CONFIG.API_BASE_URL) || 'http://localhost:5001';
     const $ = id => document.getElementById(id);
     const AVAILABLE_CROPS = [['rice', 'Rice'], ['chilli', 'Chilli'], ['tomato', 'Tomato'], ['corn', 'Corn']];
     const AVAILABLE_FIELDS = [['north-field', 'North Field'], ['greenhouse-1', 'Greenhouse 1'], ['chilli-plot', 'Chilli Plot'], ['rice-plot', 'Rice Plot'], ['east-plot', 'East Plot'], ['south-plot', 'South Plot']];
@@ -31,35 +31,41 @@ document.addEventListener('DOMContentLoaded', () => {
         { name: 'Ruwan Jayasuriya', email: 'ruwan.jayasuriya@example.test', role: 'Viewer', status: 'Inactive' }
     ];
     let storageProblem = '';
-    let settings = loadSettings();
-    const lastTargets = settings.lastTargets || { crop: '', field: '', sensors: '' };
+    let settings = demoSettings();
+    let cachedDevices = [];
+    const lastTargets = { crop: '', field: '', sensors: '' };
     let toastTimer;
 
     function clone(value) { return JSON.parse(JSON.stringify(value)); }
     function demoSettings() {
         return { defaults: clone(DEFAULTS), crops: clone(SAMPLE_OVERRIDES.crops), fields: clone(SAMPLE_OVERRIDES.fields), sensors: clone(SAMPLE_OVERRIDES.sensors), simulatorEnabled: true };
     }
-    function loadSettings() {
-        let raw;
-        try { raw = localStorage.getItem(STORAGE_KEY); }
-        catch (error) { storageProblem = 'Browser storage could not be read. Existing settings may be present; saving is disabled to protect them.'; return demoSettings(); }
-        if (raw === null) return demoSettings();
-        try {
-            const parsed = JSON.parse(raw);
-            if (!parsed || typeof parsed !== 'object' || !parsed.defaults || typeof parsed.defaults !== 'object' || !parsed.crops || typeof parsed.crops !== 'object' || !parsed.fields || typeof parsed.fields !== 'object') throw new Error('Stored settings have an unsupported structure.');
-            const hasThresholdValues = values => values && typeof values === 'object' && !Array.isArray(values) && THRESHOLD_KEYS.every(key => Object.prototype.hasOwnProperty.call(values, key));
-            const hasScopeValues = scopes => scopes && typeof scopes === 'object' && !Array.isArray(scopes) && Object.values(scopes).every(hasThresholdValues);
-            if (!hasThresholdValues(parsed.defaults) || !hasScopeValues(parsed.crops) || !hasScopeValues(parsed.fields) || (parsed.sensors !== undefined && !hasScopeValues(parsed.sensors))) throw new Error('Stored settings are incomplete.');
-            return { ...parsed, sensors: parsed.sensors || {}, lastTargets: parsed.lastTargets || {} };
-        } catch (error) {
-            storageProblem = 'Saved settings could not be loaded safely. The stored data was left untouched and saving is disabled until it can be recovered.';
-            return demoSettings();
-        }
+    async function api(path, method = 'GET', body) {
+        const opts = { method, headers: { 'Content-Type': 'application/json' } };
+        if (body !== undefined) opts.body = JSON.stringify(body);
+        const res = await fetch(API_BASE + path, opts);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Request failed');
+        return data;
     }
-    function persist(candidate = settings) {
-        if (storageProblem) { toast(storageProblem, true); return false; }
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(candidate)); return true; }
-        catch (error) { toast('Browser storage rejected the save. Existing saved settings were retained.', true); return false; }
+    async function loadSettingsFromBackend() {
+        try {
+            const [loaded, devices] = await Promise.all([
+                api('/api/thresholds'),
+                api('/api/devices').catch(() => [])
+            ]);
+            settings = {
+                defaults: loaded.defaults || clone(DEFAULTS),
+                crops: loaded.crops || {},
+                fields: loaded.fields || {},
+                sensors: loaded.sensors || {},
+                simulatorEnabled: loaded.simulatorEnabled !== false
+            };
+            cachedDevices = Array.isArray(devices) ? devices : [];
+            storageProblem = '';
+        } catch (error) {
+            storageProblem = 'Backend settings could not be loaded. Saving is disabled until the server is reachable.';
+        }
     }
     function toast(message, isError = false) {
         const element = $('settingsToast'); element.textContent = message;
@@ -104,8 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (kind === 'crop') options = AVAILABLE_CROPS;
         else if (kind === 'field') options = AVAILABLE_FIELDS;
         else {
-            let devices = [];
-            try { devices = JSON.parse(localStorage.getItem('agrismart.demo.devices.v1') || '[]'); } catch (error) { devices = []; }
+            const devices = cachedDevices;
             options = devices.length ? devices.map(device => [device.id, `${device.id} · ${device.name}`]) : [['SM-001', 'SM-001 · North Field Moisture A1'], ['SN-003', 'SN-003 · Rice Nutrient Probe C3'], ['AT-005', 'AT-005 · Greenhouse Temperature E5'], ['LI-007', 'LI-007 · Greenhouse Light G7'], ['MO-008', 'MO-008 · North Field Motion H8']];
         }
         options.forEach(([value, label]) => target.add(new Option(label, value)));
@@ -184,31 +189,41 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     $('scopeKind').addEventListener('change', () => { populateScopeTargets($('scopeKind').value); renderScope(); });
     $('scopeTarget').addEventListener('change', () => { const { kind, target } = activeScope(); if (target) lastTargets[kind] = target; renderScope(); });
-    $('thresholdForm').addEventListener('submit', event => {
+    $('thresholdForm').addEventListener('submit', async event => {
         event.preventDefault(); const values = collectValues();
         const { kind, target } = activeScope();
         if (kind !== 'defaults' && !target) { const message = `Select a ${kind === 'crop' ? 'crop' : kind === 'field' ? 'field' : 'sensor'} before saving this override.`; $('scopeValidation').textContent = message; toast(message, true); $('scopeTarget').focus(); return; }
         if (!event.currentTarget.checkValidity()) { const message = 'Complete each required threshold field with a valid number or time before saving.'; toast(message, true); event.currentTarget.reportValidity(); return; }
         const errors = validate(values);
         if (errors.length) { toast(errors[0], true); return; }
-        const candidate = clone(settings);
-        candidate.lastTargets = { ...lastTargets };
-        const collection = scopeCollection(kind);
-        const existingValues = kind === 'defaults' ? candidate.defaults : (collection && candidate[collection]?.[target]) || candidate.defaults;
-        const mergedValues = { ...existingValues, ...values };
-        if (kind === 'defaults') candidate.defaults = mergedValues;
-        else if (collection) {
-            candidate[collection] ||= {};
-            candidate[collection][target] = mergedValues;
-        } else { toast(`Unsupported settings scope: ${kind}`, true); return; }
-        if (persist(candidate)) { settings = candidate; toast(kind === 'defaults' ? 'Default settings saved in this browser.' : 'Override saved independently in this browser.'); }
+        try {
+            settings = await api('/api/thresholds', 'PUT', { kind, target, values });
+            toast(kind === 'defaults' ? 'Default settings saved to database.' : 'Override saved to database.');
+        } catch (err) {
+            toast(err.message || 'Failed to save settings.', true);
+        }
     });
-    $('resetSettingsBtn').addEventListener('click', () => {
+    $('resetSettingsBtn').addEventListener('click', async () => {
         if (!window.confirm('Reset all threshold scopes and the simulator switch to demonstration defaults?')) return;
-        const candidate = demoSettings();
-        const saved = persist(candidate); if (saved) { settings = candidate; renderScope(); $('simulatorSwitch').checked = settings.simulatorEnabled; toast('Settings reset to demonstration defaults.'); }
+        try {
+            settings = await api('/api/thresholds/reset', 'POST', {});
+            renderScope();
+            $('simulatorSwitch').checked = Boolean(settings.simulatorEnabled);
+            toast('Settings reset to defaults in database.');
+        } catch (err) {
+            toast(err.message || 'Failed to reset settings.', true);
+        }
     });
-    $('simulatorSwitch').addEventListener('change', event => { const candidate = { ...settings, simulatorEnabled: event.target.checked }; if (persist(candidate)) { settings = candidate; toast(`Simulator demonstration switch ${event.target.checked ? 'enabled' : 'disabled'}.`); } else event.target.checked = Boolean(settings.simulatorEnabled); });
+    $('simulatorSwitch').addEventListener('change', async event => {
+        const nextVal = event.target.checked;
+        try {
+            settings = await api('/api/thresholds', 'PUT', { simulatorEnabled: nextVal });
+            toast(`Simulator switch ${nextVal ? 'enabled' : 'disabled'}.`);
+        } catch (err) {
+            event.target.checked = Boolean(settings.simulatorEnabled);
+            toast(err.message || 'Failed to update simulator switch.', true);
+        }
+    });
     document.querySelectorAll('.settings-tabs [role="tab"]').forEach(tab => {
         tab.addEventListener('click', () => showTab(tab.dataset.tab));
         tab.addEventListener('keydown', event => {
@@ -218,6 +233,11 @@ document.addEventListener('DOMContentLoaded', () => {
             showTab(tabs[next].dataset.tab, true);
         });
     });
-    $('simulatorSwitch').checked = Boolean(settings.simulatorEnabled);
-    renderUsers(); renderScope(); showTab('thresholds');
+    showTab('thresholds');
+    loadSettingsFromBackend().then(() => {
+        $('simulatorSwitch').checked = Boolean(settings.simulatorEnabled);
+        renderUsers();
+        populateScopeTargets($('scopeKind').value);
+        renderScope();
+    });
 });
