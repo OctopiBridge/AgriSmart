@@ -280,6 +280,116 @@
     }
 
     /**
+     * Live header notifications dropdown backed by /api/alerts.
+     */
+    function initHeaderNotifications() {
+        const API_BASE = (window.AGRISMART_CONFIG && window.AGRISMART_CONFIG.API_BASE_URL) || 'http://localhost:5001';
+        const wrap = document.getElementById('headerNotif');
+        const btn = document.getElementById('headerNotifBtn');
+        const dropdown = document.getElementById('headerNotifDropdown');
+        const badge = document.getElementById('headerNotifBadge');
+        const sidebarBadge = document.getElementById('sidebarAlertBadge');
+        const countText = document.getElementById('headerNotifCountText');
+        const list = document.getElementById('headerNotifList');
+        if (!wrap || !btn || !dropdown || !list) return;
+
+        function setOpen(isOpen) {
+            dropdown.classList.toggle('is-open', isOpen);
+            btn.setAttribute('aria-expanded', String(isOpen));
+        }
+
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const profileDropdown = document.getElementById('headerProfileDropdown');
+            if (profileDropdown) profileDropdown.classList.remove('is-open');
+            setOpen(!dropdown.classList.contains('is-open'));
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!wrap.contains(e.target)) setOpen(false);
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') setOpen(false);
+        });
+
+        async function refreshNotifications() {
+            try {
+                const res = await fetch(`${API_BASE}/api/alerts?status=active&limit=10`);
+                if (!res.ok) throw new Error('Failed');
+                const alerts = await res.json();
+                const count = Array.isArray(alerts) ? alerts.length : 0;
+
+                if (badge) {
+                    badge.textContent = String(count);
+                    badge.classList.toggle('hidden', count === 0);
+                }
+                if (sidebarBadge) {
+                    sidebarBadge.textContent = String(count);
+                    sidebarBadge.classList.toggle('hidden', count === 0);
+                    sidebarBadge.setAttribute('aria-label', `${count} active alerts`);
+                }
+                btn.setAttribute('aria-label', `Notifications: ${count} active alerts`);
+                if (countText) countText.textContent = count ? `${count} active` : 'All clear';
+
+                list.replaceChildren();
+                if (!count) {
+                    const empty = document.createElement('div');
+                    empty.className = 'header-notif-empty';
+                    empty.textContent = 'No active alerts.';
+                    list.append(empty);
+                    return;
+                }
+
+                alerts.forEach(alert => {
+                    const item = document.createElement('div');
+                    item.className = 'header-notif-item';
+
+                    const dot = document.createElement('span');
+                    dot.className = `header-notif-dot${alert.severity === 'critical' ? ' is-critical' : ''}`;
+
+                    const main = document.createElement('div');
+                    main.className = 'header-notif-item-main';
+                    const title = document.createElement('strong');
+                    title.textContent = alert.message;
+                    const meta = document.createElement('span');
+                    meta.textContent = `${alert.field_name} · ${alert.category}`;
+                    main.append(title, meta);
+
+                    const ack = document.createElement('button');
+                    ack.type = 'button';
+                    ack.className = 'header-notif-ack';
+                    ack.textContent = 'Ack';
+                    ack.addEventListener('click', async (ev) => {
+                        ev.stopPropagation();
+                        try {
+                            const r = await fetch(`${API_BASE}/api/alerts/${alert.id}`, {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ status: 'acknowledged' })
+                            });
+                            if (!r.ok) throw new Error('Failed');
+                            if (window.AgriAlert) window.AgriAlert.toast('Alert acknowledged.');
+                            await refreshNotifications();
+                            document.dispatchEvent(new CustomEvent('smartagri:alerts-updated'));
+                        } catch (err) {
+                            if (window.AgriAlert) window.AgriAlert.toast('Could not acknowledge alert.', 'error');
+                        }
+                    });
+
+                    item.append(dot, main, ack);
+                    list.append(item);
+                });
+            } catch (err) {
+                if (countText) countText.textContent = 'Unavailable';
+            }
+        }
+
+        refreshNotifications();
+        document.addEventListener('smartagri:alerts-updated', refreshNotifications);
+    }
+
+    /**
      * Initialize shared layout partials and interactive controls.
      */
     async function initCommonLayout() {
@@ -296,6 +406,7 @@
         initSidebarControls();
         initSidebarNav();
         initProfileDropdown();
+        initHeaderNotifications();
         startSriLankaClock();
 
         const footerYearEl = document.getElementById('footerYear');

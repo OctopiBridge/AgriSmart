@@ -94,6 +94,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (window.AgriAlert) window.AgriAlert.toast('Alert acknowledged.');
                     const updated = await getJson('/api/alerts?status=active&limit=20');
                     renderAlerts(Array.isArray(updated) ? updated : []);
+                    document.dispatchEvent(new CustomEvent('smartagri:alerts-updated'));
                 } catch (e) {
                     if (window.AgriAlert) window.AgriAlert.toast('Could not acknowledge alert.', 'error');
                 }
@@ -305,6 +306,13 @@ document.addEventListener('DOMContentLoaded', function () {
             renderReadingsTable();
         });
     }
+
+    document.addEventListener('smartagri:alerts-updated', async () => {
+        try {
+            const updated = await getJson('/api/alerts?status=active&limit=20');
+            renderAlerts(Array.isArray(updated) ? updated : []);
+        } catch (e) { /* ignore */ }
+    });
 
     loadDashboard();
 });
