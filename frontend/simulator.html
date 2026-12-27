@@ -16,7 +16,7 @@
         <div id="header-container"></div>
         <main class="app-content">
             <h1>Sensor Simulator</h1>
-            <p class="sim-intro">Send manual or automated sensor readings to test alert rules and dashboard updates.</p>
+            <p class="sim-intro">Send manual or automated readings from registered devices to the backend.</p>
 
             <div class="sim-grid">
                 <section class="ui-card sim-card">
@@ -25,6 +25,7 @@
                         <label>Farm<select id="farm"><option>Agronomy Lab</option></select></label>
                         <label>Field<select id="field"></select></label>
                         <label>Device<select id="device"></select></label>
+                        <label id="metricControl" hidden>Metric<select id="metric"></select></label>
                     </div>
                     <p class="sim-type">Sensor type: <strong id="typeName"></strong></p>
                     <label for="slider" id="readingLabel"></label>
@@ -46,9 +47,9 @@
                 <section class="ui-card sim-card" aria-live="polite">
                     <h2>3. Result and events</h2>
                     <div class="sim-last">Last value sent <time id="sentAt"></time><strong id="lastValue">Nothing sent yet</strong></div>
-                    <span>Simulated API response</span>
-                    <pre id="response">Send a reading to see the response.</pre>
-                    <span>Triggered events preview</span>
+                    <span>Backend API response</span>
+                    <pre id="response">Loading registered devices and metrics…</pre>
+                    <span>Backend event result</span>
                     <p class="sim-event" id="event">No readings yet.</p>
                 </section>
             </div>
@@ -56,12 +57,12 @@
             <section class="ui-card sim-card">
                 <h2>Quick demo scenarios</h2>
                 <div class="sim-scenarios">
-                    <button type="button" data-type="soil" data-value="15">Dry soil 15%</button>
-                    <button type="button" data-type="temp" data-value="43">Temperature 43 °C</button>
-                    <button type="button" data-type="nitrogen" data-value="8">Low nitrogen</button>
-                    <button type="button" data-type="motion" data-value="1">Night motion</button>
-                    <button type="button" data-type="light" data-value="900">Low light at noon</button>
-                    <button type="button" data-type="soil" data-offline="true">Device offline</button>
+                    <button type="button" data-type="soil-moisture" data-metric="moisture" data-value="15">Dry soil 15%</button>
+                    <button type="button" data-type="air-temperature" data-metric="temperature" data-value="43">Temperature 43 °C</button>
+                    <button type="button" data-type="soil-nutrient" data-metric="nitrogen" data-value="8">Low nitrogen</button>
+                    <button type="button" data-type="motion" data-metric="motionCount" data-value="1">Night motion</button>
+                    <button type="button" data-type="light" data-metric="illuminance" data-value="900">Low light at noon</button>
+                    <button type="button" data-offline="true">Device offline</button>
                 </div>
             </section>
         </main>

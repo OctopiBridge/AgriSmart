@@ -4,7 +4,8 @@
 .sim-card h2 { font-size: 1rem; margin: 0; }
 .sim-card label { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; font-weight: 600; min-width: 0; }
 .sim-card select, .sim-card input[type=number] { width: 100%; padding: 8px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface-card); color: var(--color-text); font: inherit; }
-.sim-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sim-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; }
+.sim-card label[hidden] { display: none; }
 .sim-type, .sim-event { margin: 0; padding: 10px; border-radius: var(--radius-sm); background: var(--color-surface-subtle); color: var(--color-text); }
 .sim-slider { display: flex; gap: 12px; align-items: center; }
 .sim-slider input[type=range] { flex: 1; min-width: 0; accent-color: var(--color-primary); }

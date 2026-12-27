@@ -169,6 +169,22 @@ def get_db_connection():
     return conn
 
 
+def _migrate_sensor_reading_device_columns(conn):
+    """Add nullable device attribution columns without rebuilding existing readings."""
+    columns = {
+        row['name']
+        for row in conn.execute('PRAGMA table_info(sensor_readings)').fetchall()
+    }
+    if 'device_id' not in columns:
+        conn.execute('ALTER TABLE sensor_readings ADD COLUMN device_id TEXT')
+    if 'metric_key' not in columns:
+        conn.execute('ALTER TABLE sensor_readings ADD COLUMN metric_key TEXT')
+    conn.execute(
+        '''CREATE INDEX IF NOT EXISTS idx_sensor_readings_device_history
+           ON sensor_readings (device_id, created_at DESC, id DESC)'''
+    )
+
+
 def init_db():
     """Initialize all database tables and seed defaults if empty."""
     conn = get_db_connection()
@@ -204,9 +220,14 @@ def init_db():
                 field_name TEXT NOT NULL,
                 value REAL NOT NULL,
                 source TEXT NOT NULL,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                device_id TEXT,
+                metric_key TEXT
             )
         ''')
+
+        # Existing databases are upgraded in place; old rows retain NULL attribution.
+        _migrate_sensor_reading_device_columns(conn)
 
         cursor.execute('''
             CREATE TABLE IF NOT EXISTS device_types (
