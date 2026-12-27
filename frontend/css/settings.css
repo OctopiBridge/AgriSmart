@@ -1,28 +1,55 @@
+/* ==========================================================================
+   AgriSmart — User Guide / Manual Styles
+   ========================================================================== */
+
 .manual-hero {
     position: relative;
     overflow: hidden;
     align-items: flex-start;
     margin-bottom: 24px;
-    padding: 24px 28px;
-    border: 1px solid var(--color-border);
-    border-left: 4px solid var(--color-secondary);
-    border-radius: var(--radius-card);
-    background: linear-gradient(115deg, var(--color-secondary-container), var(--color-surface-card) 78%);
-    box-shadow: var(--shadow-card);
+    padding: 26px 30px;
+    border-radius: 16px;
+    background:
+        radial-gradient(circle at 92% 18%, rgba(168, 231, 197, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 10% 88%, rgba(52, 211, 153, 0.18) 0%, transparent 48%),
+        linear-gradient(135deg, #0b412c 0%, #0f5238 52%, #1b7a52 100%);
+    color: #ffffff;
+    box-shadow: 0 12px 28px rgba(15, 82, 56, 0.22);
+}
+
+.manual-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    margin-bottom: 10px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(168, 231, 197, 0.35);
+    color: #a8e7c5;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.manual-hero-badge .material-symbols-outlined {
+    font-size: 16px;
 }
 
 .manual-hero h1 {
-    font-size: 1.65rem;
+    color: #ffffff;
+    font-size: 1.7rem;
     font-weight: 700;
     letter-spacing: -0.02em;
 }
 
 .manual-hero p {
     max-width: 62ch;
-    margin-top: 7px;
-    color: var(--color-text-muted);
-    font-size: 0.92rem;
-    line-height: 1.6;
+    margin-top: 6px;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 0.94rem;
+    line-height: 1.55;
 }
 
 .manual-grid {
@@ -34,61 +61,141 @@
 
 .manual-card {
     min-width: 0;
-    padding: 22px;
-    border-top: 3px solid var(--color-secondary-container);
+    padding: 22px 24px;
+    border-top: 4px solid var(--color-primary);
+    background: linear-gradient(180deg, #f6fbf8 0%, #ffffff 42%);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.manual-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
+}
+
+.manual-card-wide {
+    grid-column: 1 / -1;
+}
+
+.manual-card-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.manual-card-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.manual-card-icon .material-symbols-outlined {
+    font-size: 22px;
+}
+
+.manual-card-icon.is-green {
+    background: var(--color-secondary-container);
+    color: var(--color-primary);
+}
+
+.manual-card-icon.is-water {
+    background: var(--color-water-bg);
+    color: var(--color-water);
+}
+
+.manual-card-icon.is-amber {
+    background: var(--color-status-warning-bg);
+    color: var(--color-status-warning);
+}
+
+.manual-card-icon.is-earth {
+    background: var(--color-earth-bg);
+    color: var(--color-earth);
 }
 
 .manual-card h2 {
-    margin-bottom: 4px;
-    color: var(--color-primary);
+    margin: 0 0 3px;
+    color: var(--color-text);
     font-size: 1.08rem;
     font-weight: 700;
     letter-spacing: -0.01em;
+}
+
+.manual-tag,
+.manual-status {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: var(--radius-pill);
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.manual-tag.is-live {
+    background: var(--color-status-normal-bg);
+    color: var(--color-status-normal);
+}
+
+.manual-status {
+    background: var(--color-water-bg);
+    color: var(--color-water);
 }
 
 .manual-card p,
 .manual-card li {
     color: var(--color-text);
     font-size: 0.9rem;
-    line-height: 1.65;
-}
-
-.manual-card p + p {
-    margin-top: 8px;
+    line-height: 1.62;
 }
 
 .manual-card ol {
+    counter-reset: manual-step;
+    list-style: none;
     display: grid;
-    gap: 8px;
-    margin: 8px 0 2px;
-    padding-left: 1.35rem;
+    gap: 10px;
+    margin: 2px 0;
+    padding-left: 0;
 }
 
-.manual-card li::marker {
-    color: var(--color-secondary);
-    font-weight: 700;
+.manual-card ol li {
+    counter-increment: manual-step;
+    position: relative;
+    padding-left: 32px;
+}
+
+.manual-card ol li::before {
+    content: counter(manual-step);
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--color-secondary-container);
+    color: var(--color-primary);
+    font: 700 0.76rem/22px var(--font-mono);
+    text-align: center;
 }
 
 .manual-card strong {
-    color: var(--color-text);
+    color: var(--color-primary);
     font-weight: 700;
 }
 
-.manual-status {
-    width: fit-content;
-    margin-top: 6px;
-    padding: 5px 10px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-pill);
-    background: var(--color-water-bg);
-    color: var(--color-water) !important;
-    font-size: 0.76rem !important;
-    font-weight: 700;
-    line-height: 1.3 !important;
-}
-
-.manual-status strong {
-    color: inherit;
+.manual-note {
+    margin-top: auto;
+    padding: 10px 13px;
+    border-left: 3px solid var(--color-secondary);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: #eef6f0;
+    color: var(--color-text-muted) !important;
+    font-size: 0.84rem !important;
 }
 
 @media (max-width: 760px) {
@@ -99,13 +206,5 @@
 
     .manual-hero {
         padding: 20px;
-    }
-
-    .manual-hero h1 {
-        font-size: 1.4rem;
-    }
-
-    .manual-card {
-        padding: 18px;
     }
 }
