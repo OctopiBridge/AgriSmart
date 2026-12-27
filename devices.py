@@ -41,6 +41,16 @@ def _row_to_device(row):
     }
 
 
+def _is_json_compatible_history(history):
+    if not isinstance(history, list):
+        return False
+    try:
+        json.dumps(history, allow_nan=False)
+    except (TypeError, ValueError, OverflowError):
+        return False
+    return True
+
+
 def _validate_readings_config(readings):
     if not isinstance(readings, list) or not readings:
         return False
@@ -252,9 +262,11 @@ def create_device():
         return jsonify({'error': 'Missing or invalid device fields'}), 400
     if not isinstance(readings, dict):
         return jsonify({'error': 'readings must be an object'}), 400
+    if 'history' in data and not _is_json_compatible_history(data['history']):
+        return jsonify({'error': 'history must be a JSON-compatible list'}), 400
 
     now_iso = datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z')
-    history = data.get('history') or [{'timestamp': now_iso, 'readings': readings}]
+    history = data['history'] if 'history' in data else [{'timestamp': now_iso, 'readings': readings}]
     last_seen = data.get('lastSeen') or now_iso
 
     with closing(get_db_connection()) as conn, conn:
@@ -285,6 +297,8 @@ def update_device(device_id):
         return jsonify({'error': 'Missing or invalid device fields'}), 400
     if not isinstance(readings, dict):
         return jsonify({'error': 'readings must be an object'}), 400
+    if 'history' in data and not _is_json_compatible_history(data['history']):
+        return jsonify({'error': 'history must be a JSON-compatible list'}), 400
 
     with closing(get_db_connection()) as conn, conn:
         existing = conn.execute('SELECT * FROM devices WHERE id = ?', (device_id,)).fetchone()
@@ -297,7 +311,7 @@ def update_device(device_id):
                 return jsonify({'error': 'Device ID must be unique'}), 409
 
         last_seen = data.get('lastSeen') or existing['last_seen']
-        history_json = json.dumps(data['history']) if 'history' in data else existing['history_json']
+        history_json = json.dumps(data['history'], allow_nan=False) if 'history' in data else existing['history_json']
         conn.execute(
             '''UPDATE devices
                SET id = ?, name = ?, type_id = ?, field = ?, status = ?, readings_json = ?, history_json = ?, last_seen = ?, updated_at = CURRENT_TIMESTAMP

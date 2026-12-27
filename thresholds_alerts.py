@@ -12,8 +12,8 @@ VALID_ALERT_STATUSES = {'active', 'acknowledged', 'resolved'}
 VALID_SEVERITIES = {'critical', 'warning', 'info'}
 
 
-def get_effective_thresholds(conn, field_name=None):
-    """Return merged threshold settings for a given field_name (or defaults)."""
+def get_effective_thresholds(conn, field_name=None, device_id=None):
+    """Merge defaults, one field override, then this device's sensor override."""
     row = conn.execute(
         "SELECT config_json FROM thresholds WHERE scope_kind = 'defaults' AND scope_target = ''"
     ).fetchone()
@@ -29,6 +29,14 @@ def get_effective_thresholds(conn, field_name=None):
         ).fetchone()
         if override:
             config.update(json.loads(override['config_json']))
+
+    if device_id:
+        override = conn.execute(
+            "SELECT config_json FROM thresholds WHERE scope_kind = 'sensors' AND scope_target = ?",
+            (str(device_id),),
+        ).fetchone()
+        if override:
+            config.update(json.loads(override['config_json']))
     return config
 
 
@@ -36,7 +44,6 @@ def _load_all_thresholds(conn):
     rows = conn.execute('SELECT scope_kind, scope_target, config_json FROM thresholds').fetchall()
     result = {
         'defaults': dict(DEFAULT_THRESHOLDS),
-        'crops': {},
         'fields': {},
         'sensors': {},
     }
@@ -46,8 +53,6 @@ def _load_all_thresholds(conn):
         target = r['scope_target']
         if kind == 'defaults':
             result['defaults'] = cfg
-        elif kind == 'crop':
-            result['crops'][target] = cfg
         elif kind == 'field':
             result['fields'][target] = cfg
         elif kind == 'sensors':
@@ -80,7 +85,7 @@ def update_thresholds():
         kind = data.get('kind')
         target = str(data.get('target', '')).strip()
         values = data.get('values')
-        if kind not in ('defaults', 'crop', 'field', 'sensors') or not isinstance(values, dict):
+        if kind not in ('defaults', 'field', 'sensors') or not isinstance(values, dict):
             return jsonify({'error': 'Invalid threshold payload'}), 400
         if kind != 'defaults' and not target:
             return jsonify({'error': 'Target is required for scope override'}), 400
@@ -107,6 +112,8 @@ def update_thresholds():
 @thresholds_alerts_bp.route('/api/thresholds/reset', methods=['POST'])
 def reset_thresholds():
     with closing(get_db_connection()) as conn, conn:
+        # This explicit reset restores only the supported default, field, and
+        # sensor demonstration scopes. Crop rows are never recreated.
         conn.execute('DELETE FROM thresholds')
         conn.execute(
             'INSERT INTO thresholds (scope_kind, scope_target, config_json) VALUES (?, ?, ?)',
