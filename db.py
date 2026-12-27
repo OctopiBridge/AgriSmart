@@ -6,7 +6,7 @@ import sqlite3
 from datetime import datetime, timedelta, timezone
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-DATABASE = r'D:\Projects\AgriSmart_DB_Recovery\app_staging_20261227.db'
+DATABASE = os.path.join(BASE_DIR, 'database', 'app.db')
 
 DEFAULT_DEVICE_TYPES = [
     {
