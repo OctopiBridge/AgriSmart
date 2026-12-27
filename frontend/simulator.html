@@ -65,6 +65,53 @@
                     <button type="button" data-offline="true">Device offline</button>
                 </div>
             </section>
+
+            <section class="ui-card sim-card sim-thresholds" aria-labelledby="thresholdTitle">
+                <div class="sim-threshold-heading">
+                    <div><h2 id="thresholdTitle">Threshold configuration</h2><p>Configure the values used when the backend evaluates readings.</p></div>
+                    <span class="sim-threshold-scope" id="thresholdScopeSummary">Loading threshold configuration…</span>
+                </div>
+                <div class="sim-threshold-scope-controls">
+                    <label>Threshold scope
+                        <select id="thresholdScope">
+                            <option value="defaults">Default</option>
+                            <option value="field">Field Override</option>
+                            <option value="sensors">Sensor Override</option>
+                        </select>
+                    </label>
+                    <label id="thresholdTargetLabel" hidden>Scope target<select id="thresholdTarget"></select></label>
+                </div>
+                <p class="sim-threshold-message" id="thresholdMessage" role="status" aria-live="polite"></p>
+                <form id="thresholdForm">
+                    <div class="sim-threshold-grid">
+                        <fieldset><legend>Soil moisture (%)</legend><div class="sim-threshold-fields three">
+                            <label>Critical<input type="number" name="soilCritical" min="0" max="100" step="1" required></label>
+                            <label>Low<input type="number" name="soilLow" min="0" max="100" step="1" required></label>
+                            <label>High<input type="number" name="soilHigh" min="0" max="100" step="1" required></label>
+                        </div><p>Critical is at or below its value; Low is above critical through low; High is above high.</p><small data-threshold-error="soil"></small></fieldset>
+                        <fieldset><legend>Soil nutrients and pH</legend><div class="sim-threshold-fields two">
+                            <label>N minimum<input type="number" name="nMin" min="0" step="0.1" required></label><label>N maximum<input type="number" name="nMax" min="0" step="0.1" required></label>
+                            <label>P minimum<input type="number" name="pMin" min="0" step="0.1" required></label><label>P maximum<input type="number" name="pMax" min="0" step="0.1" required></label>
+                            <label>K minimum<input type="number" name="kMin" min="0" step="0.1" required></label><label>K maximum<input type="number" name="kMax" min="0" step="0.1" required></label>
+                            <label>pH minimum<input type="number" name="phMin" min="0" max="14" step="0.1" required></label><label>pH maximum<input type="number" name="phMax" min="0" max="14" step="0.1" required></label>
+                        </div><small data-threshold-error="nutrients"></small></fieldset>
+                        <fieldset><legend>Air temperature (°C)</legend><div class="sim-threshold-fields two">
+                            <label>Low<input type="number" name="tempLow" step="0.1" required></label><label>High<input type="number" name="tempHigh" step="0.1" required></label>
+                        </div><small data-threshold-error="temperature"></small></fieldset>
+                        <fieldset><legend>Motion</legend><div class="sim-threshold-fields two">
+                            <label>Motion count<input type="number" name="motionCount" min="1" step="1" required></label><label>Within (minutes)<input type="number" name="motionWindow" min="1" step="1" required></label>
+                        </div><p>Alert after the configured number of motion readings within the time window.</p><small data-threshold-error="motion"></small></fieldset>
+                        <fieldset><legend>Light</legend><div class="sim-threshold-fields two">
+                            <label>Night lux below<input type="number" name="lightNightLux" min="0" step="1" required></label><label>Day lux below<input type="number" name="lightDayLux" min="0" step="1" required></label>
+                            <label>Night starts<input type="time" name="nightStart" required></label><label>Night ends<input type="time" name="nightEnd" required></label>
+                        </div><small data-threshold-error="light"></small></fieldset>
+                        <fieldset><legend>Device availability</legend><div class="sim-threshold-fields one">
+                            <label>Offline timeout (minutes)<input type="number" name="offlineTimeout" min="1" step="1" required></label>
+                        </div><p>Stored as a threshold setting; automatic offline detection is not currently run by a backend scheduler.</p><small data-threshold-error="availability"></small></fieldset>
+                    </div>
+                    <div class="sim-threshold-actions"><button type="button" class="sim-btn" id="resetThresholdsBtn">Reset thresholds</button><button type="submit" class="sim-btn primary" id="saveThresholdsBtn">Save thresholds</button></div>
+                </form>
+            </section>
         </main>
         <div id="footer-container"></div>
     </div>

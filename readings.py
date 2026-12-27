@@ -28,16 +28,17 @@ DEVICE_SENSOR_MAP = {
 }
 
 
-def _process_reading_events(conn, sensor, field, value):
+def _process_reading_events(conn, sensor, field, value, device_id=None, reading_id=None):
     """Evaluate a reading against configured thresholds, log alerts, and trigger auto-operations."""
-    cfg = get_effective_thresholds(conn, field)
+    cfg = get_effective_thresholds(conn, field, device_id)
     created_alerts = []
 
-    def record_alert(category, severity, message, threshold_val):
+    def record_alert(category, severity, message, threshold_val, alert_value=None):
         cursor = conn.execute(
             '''INSERT INTO alerts (sensor_type, field_name, category, severity, message, value, threshold_value)
                VALUES (?, ?, ?, ?, ?, ?, ?)''',
-            (sensor, field, category, severity, message, value, threshold_val),
+            (sensor, field, category, severity, message,
+             value if alert_value is None else alert_value, threshold_val),
         )
         created_alerts.append(cursor.lastrowid)
 
@@ -83,7 +84,57 @@ def _process_reading_events(conn, sensor, field, value):
             bound = cfg['phMin'] if value < cfg['phMin'] else cfg['phMax']
             record_alert('Nutrient', 'warning', f'Field {field} soil pH out of range ({value})', bound)
     elif sensor == 'motion' and value >= 1:
-        record_alert('Motion', 'warning', f'Field {field} motion detected', 1)
+        window = int(cfg['motionWindow'])
+        scope_clause = 'device_id = ?' if device_id else 'device_id IS NULL AND field_name = ?'
+        scope_value = str(device_id) if device_id else field
+        reading_filter = (
+            f"sensor_type = 'motion' AND {scope_clause} AND value >= 1 "
+            "AND created_at >= datetime('now', ?) AND created_at <= datetime('now')"
+        )
+        if reading_id is None:
+            latest = conn.execute(
+                f'SELECT MAX(id) FROM sensor_readings WHERE {reading_filter}',
+                (scope_value, f'-{window} minutes'),
+            ).fetchone()[0]
+            reading_id = latest
+        if reading_id is None:
+            return created_alerts
+
+        if device_id:
+            scope_params = [scope_value, f'-{window} minutes']
+        else:
+            scope_params = [scope_value, f'-{window} minutes']
+        current_count = conn.execute(
+            f'SELECT COUNT(*) FROM sensor_readings WHERE {reading_filter} AND id <= ?',
+            (*scope_params, reading_id),
+        ).fetchone()[0]
+        previous_count = conn.execute(
+            f'SELECT COUNT(*) FROM sensor_readings WHERE {reading_filter} AND id < ?',
+            (*scope_params, reading_id),
+        ).fetchone()[0]
+        required_count = int(cfg['motionCount'])
+        if previous_count < required_count <= current_count:
+            record_alert(
+                'Motion', 'warning',
+                f'Field {field} recorded {current_count} motions within {window} minutes',
+                required_count, alert_value=current_count,
+            )
+    elif sensor == 'light':
+        try:
+            start = datetime.strptime(cfg['nightStart'], '%H:%M').time()
+            end = datetime.strptime(cfg['nightEnd'], '%H:%M').time()
+            now = datetime.now().time()
+            is_night = start <= now < end if start < end else now >= start or now < end
+        except (TypeError, ValueError):
+            is_night = False
+        threshold = cfg['lightNightLux'] if is_night else cfg['lightDayLux']
+        if value < threshold:
+            period = 'night' if is_night else 'day'
+            record_alert(
+                'Light', 'warning',
+                f'Field {field} light level is below the {period} threshold ({value} lux)',
+                threshold,
+            )
 
     return created_alerts
 
@@ -172,7 +223,7 @@ def add_reading():
             if not isinstance(current_readings, dict) or not isinstance(history, list):
                 return jsonify({'error': 'The registered device reading history is invalid'}), 500
 
-        conn.execute(
+        reading_cursor = conn.execute(
             '''INSERT INTO sensor_readings
                (sensor_type, field_name, value, source, device_id, metric_key)
                VALUES (?, ?, ?, ?, ?, ?)''',
@@ -192,7 +243,9 @@ def add_reading():
                    WHERE id = ?''',
                 (json.dumps(current_readings), json.dumps(history), last_seen, device_id),
             )
-        alert_ids = _process_reading_events(conn, sensor, field, value)
+        alert_ids = _process_reading_events(
+            conn, sensor, field, value, device_id=device_id, reading_id=reading_cursor.lastrowid
+        )
     return jsonify({'success': True, 'alertsCreated': len(alert_ids)}), 201
 
 

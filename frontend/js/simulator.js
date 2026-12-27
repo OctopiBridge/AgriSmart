@@ -495,4 +495,236 @@ document.querySelectorAll('.sim-scenarios button').forEach((button) => {
 });
 window.addEventListener('pagehide', stopLoop);
 
-void loadRegisteredData();
+void loadRegisteredData().then(loadThresholdConfiguration);
+
+const THRESHOLD_KEYS = [
+    'soilCritical', 'soilLow', 'soilHigh', 'nMin', 'nMax', 'pMin', 'pMax', 'kMin', 'kMax',
+    'phMin', 'phMax', 'tempLow', 'tempHigh', 'motionCount', 'motionWindow',
+    'lightNightLux', 'lightDayLux', 'nightStart', 'nightEnd', 'offlineTimeout'
+];
+let thresholdSettings = null;
+let thresholdDirty = new Set();
+let thresholdOriginalValues = {};
+let renderedThresholdScope = 'defaults';
+let renderedThresholdTarget = '';
+
+function thresholdMessage(message, kind = '') {
+    const node = $('thresholdMessage');
+    node.textContent = message;
+    node.classList.toggle('is-error', kind === 'error');
+    node.classList.toggle('is-success', kind === 'success');
+}
+
+async function thresholdRequest(path, method = 'GET', body) {
+    const response = await fetch(API_BASE + path, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) })
+    });
+    const payload = await readResponse(response);
+    if (!response.ok) {
+        const reason = payload && typeof payload === 'object' && payload.error ? payload.error : response.statusText;
+        throw new Error(`HTTP ${response.status}: ${reason || 'Request failed'}`);
+    }
+    return payload;
+}
+
+function fieldThresholdTarget(fieldName) {
+    const normalized = String(fieldName).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const savedKeys = Object.keys(thresholdSettings?.fields || {});
+    return savedKeys.find((key) => key === fieldName || key === normalized) || fieldName;
+}
+
+function populateThresholdTargets(kind) {
+    const select = $('thresholdTarget');
+    const previous = select.value;
+    select.replaceChildren();
+    const options = [];
+    if (kind === 'field') {
+        fields.forEach((field) => options.push({ value: fieldThresholdTarget(field.name), label: field.name }));
+        Object.keys(thresholdSettings?.fields || {}).forEach((key) => {
+            if (!options.some((option) => option.value === key)) options.push({ value: key, label: `${key} (saved override; field not registered)` });
+        });
+    } else if (kind === 'sensors') {
+        devices.forEach((device) => options.push({ value: device.id, label: `${device.id} · ${device.name}` }));
+        Object.keys(thresholdSettings?.sensors || {}).forEach((key) => {
+            if (!options.some((option) => option.value === key)) options.push({ value: key, label: `${key} (saved override; device not registered)` });
+        });
+    }
+    select.add(new Option(kind === 'field' ? 'Select a field' : 'Select a device', ''));
+    options.forEach((option) => select.add(new Option(option.label, option.value)));
+    select.disabled = options.length === 0;
+    if (options.some((option) => option.value === previous)) select.value = previous;
+    else if (options.length) select.value = options[0].value;
+}
+
+function thresholdBase(kind, target) {
+    const base = { ...(thresholdSettings?.defaults || {}) };
+    if (kind === 'sensors') {
+        const device = devices.find((candidate) => candidate.id === target);
+        if (device) Object.assign(base, thresholdSettings?.fields?.[fieldThresholdTarget(device.field)] || {});
+    }
+    return base;
+}
+
+function renderThresholdScope() {
+    if (!thresholdSettings) return;
+    const kind = $('thresholdScope').value;
+    const target = $('thresholdTarget').value;
+    const targetLabel = $('thresholdTargetLabel');
+    targetLabel.hidden = kind === 'defaults';
+    const base = kind === 'defaults' ? { ...thresholdSettings.defaults } : thresholdBase(kind, target);
+    const collection = kind === 'field' ? thresholdSettings.fields : kind === 'sensors' ? thresholdSettings.sensors : null;
+    const effective = { ...base, ...(collection?.[target] || {}) };
+    $('thresholdForm').querySelectorAll('[name]').forEach((input) => {
+        input.value = effective[input.name] ?? thresholdSettings.defaults[input.name] ?? '';
+    });
+    thresholdDirty = new Set();
+    thresholdOriginalValues = Object.fromEntries(
+        [...$('thresholdForm').querySelectorAll('[name]')].map((input) => [input.name, input.value])
+    );
+    renderedThresholdScope = kind;
+    renderedThresholdTarget = target;
+    const targetText = kind === 'defaults' ? 'Default' : $('thresholdTarget').selectedOptions[0]?.textContent || 'Select a target';
+    $('thresholdScopeSummary').textContent = `Editing ${kind === 'defaults' ? 'Default' : kind === 'field' ? 'Field Override' : 'Sensor Override'}${kind === 'defaults' ? '' : ` · ${targetText}`}`;
+    $('saveThresholdsBtn').disabled = kind !== 'defaults' && !target;
+    clearThresholdErrors();
+    thresholdMessage(kind !== 'defaults' && !target ? 'Select a target before saving.' : 'Unspecified override values inherit from the less specific scope.');
+}
+
+function confirmThresholdEditsDiscard() {
+    if (!thresholdDirty.size) return true;
+    return window.confirm('Discard unsaved threshold edits and switch scope or target?');
+}
+
+function restoreRenderedThresholdSelection() {
+    $('thresholdScope').value = renderedThresholdScope;
+    $('thresholdTarget').value = renderedThresholdTarget;
+}
+
+function clearThresholdErrors() {
+    document.querySelectorAll('[data-threshold-error]').forEach((node) => { node.textContent = ''; });
+}
+
+function collectThresholdValues() {
+    const values = {};
+    $('thresholdForm').querySelectorAll('[name]').forEach((input) => {
+        values[input.name] = input.type === 'time' ? input.value : Number(input.value);
+    });
+    return values;
+}
+
+function validateThresholdValues(values) {
+    clearThresholdErrors();
+    const errors = [];
+    const setError = (key, message) => {
+        const node = document.querySelector(`[data-threshold-error="${key}"]`);
+        if (node) node.textContent = message;
+        errors.push(message);
+    };
+    if (!(values.soilCritical >= 0 && values.soilCritical < values.soilLow && values.soilLow < values.soilHigh && values.soilHigh <= 100)) {
+        setError('soil', 'Use 0 ≤ critical < low < high ≤ 100.');
+    }
+    [['nMin', 'nMax', 'Nitrogen'], ['pMin', 'pMax', 'Phosphorus'], ['kMin', 'kMax', 'Potassium'], ['phMin', 'phMax', 'pH']].forEach(([minKey, maxKey, label]) => {
+        const max = label === 'pH' ? 14 : Infinity;
+        if (!(values[minKey] >= 0 && values[minKey] < values[maxKey] && values[maxKey] <= max)) setError('nutrients', `${label}: minimum must be below maximum${label === 'pH' ? ', with values no greater than 14' : ''}.`);
+    });
+    if (!(values.tempLow < values.tempHigh)) setError('temperature', 'Temperature low must be less than temperature high.');
+    if (!(Number.isInteger(values.motionCount) && values.motionCount > 0 && Number.isInteger(values.motionWindow) && values.motionWindow > 0)) setError('motion', 'Motion count and time window must be positive whole numbers.');
+    if (!(values.lightNightLux >= 0 && values.lightNightLux < values.lightDayLux)) setError('light', 'Night lux must be non-negative and below day lux.');
+    if (!values.nightStart || !values.nightEnd || values.nightStart === values.nightEnd) setError('light', 'Choose different valid night start and end times.');
+    if (!(Number.isInteger(values.offlineTimeout) && values.offlineTimeout > 0)) setError('availability', 'Offline timeout must be a positive whole number of minutes.');
+    return errors;
+}
+
+async function loadThresholdConfiguration() {
+    $('saveThresholdsBtn').disabled = true;
+    $('resetThresholdsBtn').disabled = true;
+    try {
+        thresholdSettings = await thresholdRequest('/api/thresholds');
+        if (!thresholdSettings || typeof thresholdSettings.defaults !== 'object' ||
+            !thresholdSettings.fields || typeof thresholdSettings.fields !== 'object' ||
+            !thresholdSettings.sensors || typeof thresholdSettings.sensors !== 'object') {
+            throw new Error('The thresholds API returned an unexpected configuration.');
+        }
+        populateThresholdTargets($('thresholdScope').value);
+        renderThresholdScope();
+        $('resetThresholdsBtn').disabled = false;
+    } catch (error) {
+        $('thresholdScope').disabled = true;
+        $('thresholdTarget').disabled = true;
+        thresholdMessage(`Could not load threshold configuration: ${error.message}`, 'error');
+    }
+}
+
+$('thresholdScope').addEventListener('change', () => {
+    if (!confirmThresholdEditsDiscard()) {
+        restoreRenderedThresholdSelection();
+        return;
+    }
+    populateThresholdTargets($('thresholdScope').value);
+    renderThresholdScope();
+});
+$('thresholdTarget').addEventListener('change', () => {
+    if (!confirmThresholdEditsDiscard()) {
+        restoreRenderedThresholdSelection();
+        return;
+    }
+    renderThresholdScope();
+});
+$('thresholdForm').addEventListener('input', (event) => {
+    if (!event.target.name) return;
+    if (event.target.value === thresholdOriginalValues[event.target.name]) {
+        thresholdDirty.delete(event.target.name);
+    } else {
+        thresholdDirty.add(event.target.name);
+    }
+});
+$('thresholdForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!thresholdSettings) return;
+    const kind = $('thresholdScope').value;
+    const target = $('thresholdTarget').value;
+    if (kind !== 'defaults' && !target) {
+        thresholdMessage(`Select a ${kind === 'field' ? 'field' : 'device'} before saving this override.`, 'error');
+        $('thresholdTarget').focus();
+        return;
+    }
+    if (!event.currentTarget.checkValidity()) {
+        event.currentTarget.reportValidity();
+        thresholdMessage('Complete each threshold field with a valid value before saving.', 'error');
+        return;
+    }
+    const values = collectThresholdValues();
+    const errors = validateThresholdValues(values);
+    if (errors.length) {
+        thresholdMessage(errors[0], 'error');
+        return;
+    }
+    const saveValues = {};
+    (kind === 'defaults' ? THRESHOLD_KEYS : [...thresholdDirty]).forEach((key) => { saveValues[key] = values[key]; });
+    $('saveThresholdsBtn').disabled = true;
+    try {
+        thresholdSettings = await thresholdRequest('/api/thresholds', 'PUT', { kind, target, values: saveValues });
+        renderThresholdScope();
+        thresholdMessage(`${kind === 'defaults' ? 'Default thresholds' : `${kind === 'field' ? 'Field' : 'Sensor'} override`} saved successfully.`, 'success');
+    } catch (error) {
+        thresholdMessage(`Thresholds were not saved: ${error.message}`, 'error');
+    } finally {
+        $('saveThresholdsBtn').disabled = kind !== 'defaults' && !target;
+    }
+});
+$('resetThresholdsBtn').addEventListener('click', async () => {
+    if (!window.confirm('Reset default, field, and sensor threshold scopes to their demonstration defaults?')) return;
+    $('resetThresholdsBtn').disabled = true;
+    try {
+        thresholdSettings = await thresholdRequest('/api/thresholds/reset', 'POST', {});
+        populateThresholdTargets($('thresholdScope').value);
+        renderThresholdScope();
+        thresholdMessage('Threshold scopes reset successfully.', 'success');
+    } catch (error) {
+        thresholdMessage(`Threshold reset failed: ${error.message}`, 'error');
+    } finally {
+        $('resetThresholdsBtn').disabled = !thresholdSettings;
+    }
+});

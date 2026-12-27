@@ -80,26 +80,6 @@ DEFAULT_THRESHOLDS = {
 }
 
 SAMPLE_THRESHOLD_OVERRIDES = {
-    'crop': {
-        'rice': {
-            **DEFAULT_THRESHOLDS,
-            'soilCritical': 24, 'soilLow': 34, 'soilHigh': 88,
-            'nMin': 18, 'nMax': 48, 'pMin': 9, 'pMax': 32,
-            'kMin': 14, 'kMax': 42, 'phMin': 5.2, 'phMax': 6.8,
-            'tempLow': 12, 'tempHigh': 38, 'lightNightLux': 45,
-            'lightDayLux': 480, 'nightStart': '18:30', 'nightEnd': '05:45',
-            'offlineTimeout': 25,
-        },
-        'chilli': {
-            **DEFAULT_THRESHOLDS,
-            'soilCritical': 18, 'soilLow': 28, 'soilHigh': 85,
-            'nMin': 24, 'nMax': 55, 'pMin': 12, 'pMax': 38,
-            'kMin': 20, 'kMax': 50, 'phMin': 5.8, 'phMax': 6.8,
-            'tempLow': 14, 'tempHigh': 36, 'lightNightLux': 60,
-            'lightDayLux': 550, 'nightStart': '19:00', 'nightEnd': '06:00',
-            'offlineTimeout': 20,
-        },
-    },
     'field': {
         'north-field': {**DEFAULT_THRESHOLDS, 'soilCritical': 22, 'soilLow': 32},
     },
@@ -268,6 +248,10 @@ def init_db():
                 UNIQUE (scope_kind, scope_target)
             )
         ''')
+
+        # Crop-scoped thresholds are no longer supported. Remove only obsolete
+        # crop rows; leave defaults, field overrides, and sensor overrides intact.
+        cursor.execute("DELETE FROM thresholds WHERE scope_kind = 'crop'")
 
         cursor.execute('''
             CREATE TABLE IF NOT EXISTS app_settings (
