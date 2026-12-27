@@ -1098,3 +1098,132 @@ button {
 ::-webkit-scrollbar-button {
     display: none;
 }
+
+
+/* --------------------------------------------------------------------------
+   Header Live Notifications Dropdown
+   -------------------------------------------------------------------------- */
+.header-notif {
+    position: relative;
+}
+
+.header-notif-badge.hidden,
+.sidebar-alert-badge.hidden {
+    display: none;
+}
+
+.header-notif-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: min(340px, calc(100vw - 24px));
+    background-color: var(--color-surface-card);
+    border: 1px solid rgba(191, 201, 193, 0.85);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-dropdown);
+    padding: 6px;
+    display: none;
+    z-index: 960;
+}
+
+.header-notif-dropdown.is-open {
+    display: block;
+}
+
+.header-notif-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.header-notif-head span {
+    font-size: 0.74rem;
+    color: var(--color-text-muted);
+}
+
+.header-notif-list {
+    max-height: 290px;
+    overflow-y: auto;
+    display: grid;
+    gap: 6px;
+    padding: 4px 4px 4px 0;
+}
+
+.header-notif-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+}
+
+.header-notif-item-main {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+}
+
+.header-notif-item-main strong {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--color-text);
+    line-height: 1.35;
+}
+
+.header-notif-item-main span {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.73rem;
+    color: var(--color-text-muted);
+}
+
+.header-notif-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--color-status-warning);
+}
+
+.header-notif-dot.is-critical {
+    background: var(--color-status-critical);
+}
+
+.header-notif-ack {
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-card);
+    color: var(--color-primary);
+    font: 600 0.72rem var(--font-body);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.header-notif-ack:hover {
+    background: var(--color-secondary-container);
+}
+
+.header-notif-empty {
+    padding: 16px 10px;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--color-text-muted);
+}
+
+.header-notif-footer {
+    display: block;
+    text-align: center;
+    padding: 8px;
+    margin-top: 4px;
+    border-top: 1px solid var(--color-surface-subtle);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.header-notif-footer:hover {
+    text-decoration: underline;
+}

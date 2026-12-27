@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriSmart – User Guide</title>
+    <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+    <script src="js/auth-guard.js"></script>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/settings.css">
+</head>
+<body data-active-page="user-guide">
+    <div class="app-shell">
+        <div id="sidebar-container"></div>
+        <div class="app-main-wrapper">
+            <div id="header-container"></div>
+            <main class="app-content">
+                <section class="dash-hero manual-hero">
+                    <div>
+                        <h1>AgriSmart User Manual</h1>
+                        <p>Step-by-step instructions and system rules for every module in AgriSmart.</p>
+                    </div>
+                </section>
+
+                <div class="manual-grid">
+                    <article class="ui-card manual-card">
+                        <div class="manual-card-head">
+                            <span class="manual-card-icon is-green"><span class="material-symbols-outlined" aria-hidden="true">dashboard</span></span>
+                            <div>
+                                <h2>Dashboard</h2>
+                                <span class="manual-tag is-live">Live Overview</span>
+                            </div>
+                        </div>
+                        <p>Use the dashboard cards and sidebar to open the main work areas. Live counts for fields, devices, active alerts, operations, and recent sensor readings are loaded from the Python backend.</p>
+                    </article>
+
+                    <article class="ui-card manual-card">
+                        <div class="manual-card-head">
+                            <span class="manual-card-icon is-green"><span class="material-symbols-outlined" aria-hidden="true">grass</span></span>
+                            <div>
+                                <h2>Field Management</h2>
+                                <span class="manual-tag is-live">Backend CRUD</span>
+                            </div>
+                        </div>
+                        <ol>
+                            <li>Open <strong>Field Management</strong> from the sidebar.</li>
+                            <li>Search by field ID, name, plants, or description, or choose the page size.</li>
+                            <li>Use <strong>Add field</strong> to register a field, or the row actions to edit or delete it.</li>
+                        </ol>
+                        <p class="manual-note">Field changes are saved through the backend and used by device assignment and simulator target selection. Before renaming or deleting a field, reassign its devices.</p>
+                    </article>
+
+                    <article class="ui-card manual-card">
+                        <div class="manual-card-head">
+                            <span class="manual-card-icon is-water"><span class="material-symbols-outlined" aria-hidden="true">memory</span></span>
+                            <div>
+                                <h2>Device Management</h2>
+                                <span class="manual-tag is-live">Backend CRUD</span>
+                            </div>
+                        </div>
+                        <ol>
+                            <li>Search registered devices by ID, name, or type, and filter by type, field, or status.</li>
+                            <li>Add or edit a device and select a registered type and field.</li>
+                            <li>Select <strong>Details</strong> in a device row to view its current readings and history.</li>
+                            <li>Deactivate a device to retain its record and history. The simulator and backend reject device-linked readings unless the device status is <strong>Active</strong>.</li>
+                        </ol>
+                        <p class="manual-note">A device type that is still used by a device cannot be permanently deleted; deactivate it instead.</p>
+                    </article>
+
+                    <article class="ui-card manual-card">
+                        <div class="manual-card-head">
+                            <span class="manual-card-icon is-amber"><span class="material-symbols-outlined" aria-hidden="true">notifications_active</span></span>
+                            <div>
+                                <h2>Alerts &amp; Event Processing</h2>
+                                <span class="manual-tag is-live">Automated</span>
+                            </div>
+                        </div>
+                        <p>The backend stores alerts when accepted readings cross configured rules for moisture, temperature, nutrients, pH, motion, or light. Critical soil-moisture readings can also trigger automatic irrigation.</p>
+                        <p class="manual-note">Active alerts can be viewed and acknowledged directly from the <strong>Dashboard</strong>.</p>
+                    </article>
+
+                    <article class="ui-card manual-card manual-card-wide">
+                        <div class="manual-card-head">
+                            <span class="manual-card-icon is-earth"><span class="material-symbols-outlined" aria-hidden="true">sensors</span></span>
+                            <div>
+                                <h2>Sensor Simulator &amp; Thresholds</h2>
+                                <span class="manual-tag is-live">Backend Telemetry</span>
+                            </div>
+                        </div>
+                        <ol>
+                            <li>Choose a registered field, device, and supported metric. Enter a value and select <strong>Send reading</strong> for a manual reading, or start automatic simulation at your chosen interval.</li>
+                            <li>Quick scenarios send a reading only when a matching <strong>Active</strong> device and supported metric are registered. The offline scenario is a preview only and sends no reading.</li>
+                            <li>In <strong>Threshold configuration</strong>, choose Default, Field Override, or Sensor Override, edit values, and save.</li>
+                            <li>Threshold precedence is <strong>Default &rarr; Field Override &rarr; Sensor Override</strong>. Unspecified values inherit from the parent scope.</li>
+                            <li>Select <strong>Reset to normal</strong> to stop automatic simulation and restore the selected metric’s latest stored device reading without sending a new reading.</li>
+                        </ol>
+                        <p class="manual-note"><strong>Reset thresholds</strong> restores default, field, and sensor scopes to their baseline values, removing custom overrides.</p>
+                    </article>
+
+                    <article class="ui-card manual-card">
+                        <div class="manual-card-head">
+                            <span class="manual-card-icon is-water"><span class="material-symbols-outlined" aria-hidden="true">analytics</span></span>
+                            <div>
+                                <h2>Analytics</h2>
+                                <span class="manual-status">Under Development</span>
+                            </div>
+                        </div>
+                        <p>The Analytics module is awaiting full telemetry chart integration by the assigned team. User instructions will be expanded when complete.</p>
+                    </article>
+
+                    <article class="ui-card manual-card">
+                        <div class="manual-card-head">
+                            <span class="manual-card-icon is-green"><span class="material-symbols-outlined" aria-hidden="true">build</span></span>
+                            <div>
+                                <h2>Operations</h2>
+                                <span class="manual-tag is-live">Actuators &amp; Tank</span>
+                            </div>
+                        </div>
+                        <p>Control simulated irrigation pumps per field, monitor water tank levels (auto-stopping pumps below 20%), toggle grow lights, and review manual and automatic operation logs.</p>
+                    </article>
+                </div>
+            </main>
+            <div id="footer-container"></div>
+        </div>
+    </div>
+    <script src="js/common.js"></script>
+</body>
+</html>

@@ -20,10 +20,21 @@
             <time class="header-clock tabular-nums" id="liveSriLankaClock" aria-live="off">---- -- -- --:--:--</time>
         </div>
 
-        <button type="button" class="header-icon-btn" id="headerNotifBtn" aria-label="Notifications: 3 unread alerts">
-            <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
-            <span class="header-notif-badge" aria-hidden="true">3</span>
-        </button>
+        <div class="header-notif" id="headerNotif">
+            <button type="button" class="header-icon-btn" id="headerNotifBtn" aria-label="Notifications" aria-haspopup="menu" aria-expanded="false" aria-controls="headerNotifDropdown">
+                <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+                <span class="header-notif-badge hidden" id="headerNotifBadge" aria-hidden="true">0</span>
+            </button>
+
+            <div class="header-notif-dropdown" id="headerNotifDropdown" role="menu">
+                <div class="header-dropdown-header header-notif-head">
+                    <strong>Active Alerts</strong>
+                    <span id="headerNotifCountText">Loading...</span>
+                </div>
+                <div class="header-notif-list" id="headerNotifList"></div>
+                <a href="dashboard.html" class="header-notif-footer">View all on Dashboard</a>
+            </div>
+        </div>
 
         <div class="header-profile" id="headerProfile">
             <button type="button" class="header-profile-btn" id="headerProfileBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="headerProfileDropdown">
@@ -40,7 +51,7 @@
                     <strong>Dr. Maya Lin</strong>
                     <span>System Admin · IoT Farm Lab</span>
                 </div>
-                <a href="settings.html" class="header-dropdown-item" role="menuitem">
+                <a href="user-guide.html" class="header-dropdown-item" role="menuitem">
                     <span class="material-symbols-outlined" aria-hidden="true">menu_book</span>
                     <span>User Guide</span>
                 </a>

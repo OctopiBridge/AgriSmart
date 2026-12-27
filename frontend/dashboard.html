@@ -8,6 +8,7 @@
     <script src="js/auth-guard.js"></script>
     <link rel="stylesheet" href="css/common.css">
     <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/device-management.css">
 </head>
 <body data-active-page="dashboard">
     <div class="app-shell">
@@ -17,162 +18,177 @@
             <div id="header-container"></div>
 
             <main class="app-content">
-                <section class="dash-hero">
+                <section class="dash-hero dash-hero-banner">
                     <div>
                         <h1>Dashboard Overview</h1>
-                        <p>Welcome back, <strong id="dashUserName">Farmer</strong>. Here is the current state of your farm.</p>
+                        <p>Welcome back, <strong id="dashUserName">Farmer</strong>. Live telemetry, alerts, and farm operations.</p>
                     </div>
-                    <a href="login.html" class="dash-btn" id="dashLogoutBtn">
-                        <span class="material-symbols-outlined" aria-hidden="true">logout</span>
-                        <span>Logout</span>
-                    </a>
+                    <div class="dash-hero-actions">
+                        <a href="field-management.html" class="dash-btn dm-btn-secondary">
+                            <span class="material-symbols-outlined" aria-hidden="true">grass</span>
+                            <span>Fields</span>
+                        </a>
+                        <a href="simulator.html" class="dash-btn">
+                            <span class="material-symbols-outlined" aria-hidden="true">sensors</span>
+                            <span>Simulate reading</span>
+                        </a>
+                    </div>
                 </section>
 
-                <!-- KPI cards -->
+                <!-- Live KPI cards -->
                 <section class="dash-section" id="overview">
-                    <div class="dash-kpi-grid">
+                    <div class="dash-kpi-grid dash-kpi-colorful">
                         <article class="ui-card dash-kpi">
                             <div class="dash-kpi-top">
                                 <span class="dash-kpi-label">Total Fields</span>
                                 <span class="dash-kpi-icon"><span class="material-symbols-outlined" aria-hidden="true">grass</span></span>
                             </div>
                             <div class="dash-kpi-value" id="dashTotalFields">--</div>
-                            <span class="dash-kpi-sub" id="dashFieldsSub">Managed fields</span>
+                            <span class="dash-kpi-sub" id="dashFieldsSub">Loading fields...</span>
                         </article>
                         <article class="ui-card dash-kpi">
                             <div class="dash-kpi-top">
                                 <span class="dash-kpi-label">Active Devices</span>
                                 <span class="dash-kpi-icon accent-water"><span class="material-symbols-outlined" aria-hidden="true">memory</span></span>
                             </div>
-                            <div class="dash-kpi-value">24</div>
-                            <span class="dash-kpi-sub">22 online &middot; 2 offline</span>
+                            <div class="dash-kpi-value" id="dashActiveDevices">--</div>
+                            <span class="dash-kpi-sub" id="dashDevicesSub">Loading devices...</span>
                         </article>
                         <article class="ui-card dash-kpi">
                             <div class="dash-kpi-top">
                                 <span class="dash-kpi-label">Active Alerts</span>
                                 <span class="dash-kpi-icon accent-critical"><span class="material-symbols-outlined" aria-hidden="true">notifications_active</span></span>
                             </div>
-                            <div class="dash-kpi-value">3</div>
-                            <span class="dash-kpi-sub">1 critical &middot; 2 warnings</span>
+                            <div class="dash-kpi-value" id="dashActiveAlerts">--</div>
+                            <span class="dash-kpi-sub" id="dashAlertsSub">Loading alerts...</span>
                         </article>
                         <article class="ui-card dash-kpi">
                             <div class="dash-kpi-top">
                                 <span class="dash-kpi-label">Avg Soil Moisture</span>
                                 <span class="dash-kpi-icon accent-earth"><span class="material-symbols-outlined" aria-hidden="true">water_drop</span></span>
                             </div>
-                            <div class="dash-kpi-value">42%</div>
-                            <span class="dash-kpi-sub">Optimal range 35&ndash;60%</span>
+                            <div class="dash-kpi-value" id="dashAvgMoisture">--</div>
+                            <span class="dash-kpi-sub" id="dashMoistureSub">Latest sensor telemetry</span>
                         </article>
                     </div>
                 </section>
 
-                <!-- Device Management summary; full module lives on its dedicated page. -->
-                <section class="dash-section" id="device-summary">
-                    <div class="dash-section-head">
-                        <h2>Device workspace</h2>
+                <!-- Alerts & Operations 2-column grid -->
+                <section class="dash-section">
+                    <div class="dash-grid-2">
+                        <article class="ui-card dash-panel-card" aria-labelledby="dashAlertsHeading">
+                            <div class="dash-panel-head">
+                                <div>
+                                    <h2 id="dashAlertsHeading">Active Alerts</h2>
+                                    <p>Live threshold breaches from SQLite</p>
+                                </div>
+                                <a href="user-guide.html" class="dash-link-btn">User Guide</a>
+                            </div>
+                            <ul class="dash-list" id="dashAlertsList">
+                                <li class="dash-empty-item">Loading alerts...</li>
+                            </ul>
+                        </article>
+
+                        <article class="ui-card dash-panel-card" aria-labelledby="dashOpsHeading">
+                            <div class="dash-panel-head">
+                                <div>
+                                    <h2 id="dashOpsHeading">Operations &amp; Tank</h2>
+                                    <p>Live actuator &amp; irrigation status</p>
+                                </div>
+                                <a href="operations.html" class="dash-link-btn">Manage</a>
+                            </div>
+
+                            <div class="dash-tank-box">
+                                <div class="dash-tank-row">
+                                    <span>Water Tank</span>
+                                    <strong id="dashTankLevel">--%</strong>
+                                </div>
+                                <div class="dash-meter-track">
+                                    <div class="dash-meter-fill accent-water" id="dashTankBar" style="width: 0%;"></div>
+                                </div>
+                                <div class="dash-ops-badges">
+                                    <span class="dash-ops-pill">Light: <strong id="dashLightState">--</strong></span>
+                                    <span class="dash-ops-pill">Alarm: <strong id="dashAlarmState">--</strong></span>
+                                </div>
+                            </div>
+
+                            <ul class="dash-list" id="dashOpsFields">
+                                <li class="dash-empty-item">Loading fields...</li>
+                            </ul>
+                        </article>
                     </div>
-                    <article class="ui-card dash-module-summary">
-                        <p>Manage device types, field assignments, status, readings and history in the dedicated device workspace.</p>
-                        <a href="device-management.html" class="dash-btn">Manage devices <span aria-hidden="true">→</span></a>
-                    </article>
                 </section>
 
-                <!-- Event Processing -->
-                <section class="dash-section" id="events">
+                <!-- Recent Sensor Readings -->
+                <section class="dash-section" aria-labelledby="dashReadingsHeading">
                     <div class="dash-section-head">
-                        <h2>Event Processing</h2>
+                        <h2 id="dashReadingsHeading">Recent Sensor Readings</h2>
+                        <a href="analytics.html" class="dash-link-btn">View analytics &rarr;</a>
                     </div>
-                    <article class="ui-card">
-                        <ul class="dash-list">
-                            <li>
-                                <div class="dash-list-main">
-                                    <strong>Soil moisture below threshold</strong>
-                                    <span>North Field &middot; Soil Sensor A1 &middot; 2 min ago</span>
-                                </div>
-                                <span class="status-badge status-critical"><span class="material-symbols-outlined">error</span>Critical</span>
-                            </li>
-                            <li>
-                                <div class="dash-list-main">
-                                    <strong>Irrigation valve battery low</strong>
-                                    <span>East Plot &middot; Irrigation Valve C3 &middot; 18 min ago</span>
-                                </div>
-                                <span class="status-badge status-warning"><span class="material-symbols-outlined">warning</span>Warning</span>
-                            </li>
-                            <li>
-                                <div class="dash-list-main">
-                                    <strong>Device disconnected</strong>
-                                    <span>South Plot &middot; Humidity Probe D4 &middot; 1 hr ago</span>
-                                </div>
-                                <span class="status-badge status-warning"><span class="material-symbols-outlined">warning</span>Warning</span>
-                            </li>
-                        </ul>
+                    <div class="ui-card dm-controls fm-controls" style="margin-bottom: 14px;" aria-label="Search and page size for sensor readings">
+                        <label class="dm-search"><span class="material-symbols-outlined" aria-hidden="true">search</span><span class="sr-only">Search sensor readings</span><input id="dashReadingSearch" type="search" placeholder="Search sensor, field, value or source"></label>
+                        <label class="fm-page-size">
+                            <span>Rows per page</span>
+                            <select id="dashReadingPageSize" aria-label="Rows per page">
+                                <option value="5">5</option>
+                                <option value="10" selected>10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                            </select>
+                        </label>
+                    </div>
+                    <article class="ui-card dash-table-wrap fm-table-wrap dash-table-green">
+                        <table class="dash-table fm-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Sensor</th>
+                                    <th scope="col">Field</th>
+                                    <th scope="col">Value</th>
+                                    <th scope="col">Source</th>
+                                    <th scope="col">Recorded</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashReadingsBody">
+                                <tr><td colspan="5">Loading readings...</td></tr>
+                            </tbody>
+                        </table>
+                        <div class="dm-empty hidden" id="dashReadingEmpty">No sensor readings match this search.</div>
                     </article>
+                    <nav class="dm-pagination fm-pagination" id="dashReadingPagination" aria-label="Sensor readings pages"></nav>
                 </section>
 
-                <!-- Analytics -->
-                <section class="dash-section" id="analytics-summary">
-                    <div class="dash-section-head">
-                        <h2>Analytics workspace</h2>
+                <!-- Quick Workspaces -->
+                <section class="dash-section" aria-label="Workspaces">
+                    <div class="dash-quick-grid">
+                        <a href="field-management.html" class="ui-card dash-quick-card">
+                            <span class="dash-kpi-icon"><span class="material-symbols-outlined" aria-hidden="true">grass</span></span>
+                            <div>
+                                <strong>Field Management</strong>
+                                <span>Add, edit, or organize farm fields &amp; plants</span>
+                            </div>
+                        </a>
+                        <a href="device-management.html" class="ui-card dash-quick-card">
+                            <span class="dash-kpi-icon accent-water"><span class="material-symbols-outlined" aria-hidden="true">memory</span></span>
+                            <div>
+                                <strong>Device Management</strong>
+                                <span>Configure sensor types, nodes, and status</span>
+                            </div>
+                        </a>
+                        <a href="operations.html" class="ui-card dash-quick-card">
+                            <span class="dash-kpi-icon accent-earth"><span class="material-symbols-outlined" aria-hidden="true">build</span></span>
+                            <div>
+                                <strong>Operations</strong>
+                                <span>Control irrigation pumps, tank &amp; lights</span>
+                            </div>
+                        </a>
+                        <a href="user-guide.html" class="ui-card dash-quick-card">
+                            <span class="dash-kpi-icon"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span></span>
+                            <div>
+                                <strong>User Guide</strong>
+                                <span>Instructions for all AgriSmart modules</span>
+                            </div>
+                        </a>
                     </div>
-                    <article class="ui-card dash-module-summary">
-                        <p>View sensor trends, field comparisons and irrigation performance.</p>
-                        <a href="analytics.html" class="dash-btn">Open analytics <span aria-hidden="true">→</span></a>
-                    </article>
-                </section>
-
-                <!-- Operations -->
-             <!-- Operations summary; full module lives on its dedicated page. -->
-              <section class="dash-section" id="operations-summary">
-                <div class="dash-section-head">
-                    <h2>Operations workspace</h2>
-                </div>
-                <article class="ui-card dash-module-summary">
-                    <p>Control irrigation, water tank, security devices and maintenance records in the dedicated operations workspace.</p>
-                    <a href="operations.html" class="dash-btn">Open operations <span aria-hidden="true">→</span></a>
-                </article>
-            </section>
-
-                <!-- Sensor Simulator -->
-                <section class="dash-section" id="simulator">
-                    <div class="dash-section-head">
-                        <h2>Sensor Simulator</h2>
-                    </div>
-                    <article class="ui-card">
-                        <ul class="dash-list">
-                            <li>
-                                <div class="dash-list-main">
-                                    <strong>Simulated soil moisture</strong>
-                                    <span>North Field &middot; value 38%</span>
-                                </div>
-                                <span class="status-badge accent-water"><span class="material-symbols-outlined">sensors</span>Running</span>
-                            </li>
-                            <li>
-                                <div class="dash-list-main">
-                                    <strong>Simulated rainfall event</strong>
-                                    <span>East Plot &middot; 12 mm forecast</span>
-                                </div>
-                                <span class="status-badge accent-water"><span class="material-symbols-outlined">rainy</span>Queued</span>
-                            </li>
-                        </ul>
-                    </article>
-                </section>
-
-                <!-- Account summary -->
-                <section class="dash-section" id="account-summary">
-                    <div class="dash-section-head">
-                        <h2>Account summary</h2>
-                    </div>
-                    <article class="ui-card">
-                        <div class="dash-settings-row">
-                            <span>Username</span>
-                            <strong id="dashSettingsUsername">--</strong>
-                        </div>
-                        <div class="dash-settings-row">
-                            <span>Email</span>
-                            <strong id="dashSettingsEmail">--</strong>
-                        </div>
-                        <p class="dash-module-note">Open the User Guide from the sidebar for instructions on using AgriSmart.</p>
-                    </article>
                 </section>
             </main>
 
@@ -182,6 +198,6 @@
 
     <script src="js/config.js"></script>
     <script src="js/common.js"></script>
-    <script src="js/dashboard.js?v=2"></script>
+    <script src="js/dashboard.js?v=3"></script>
 </body>
 </html>
