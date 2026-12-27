@@ -155,11 +155,14 @@ def add_reading():
 
 @readings_bp.route('/api/readings', methods=['GET'])
 def list_readings():
+    limit = min(max(request.args.get('limit', 200, type=int), 1), 1000)
     with closing(get_db_connection()) as conn:
         rows = conn.execute(
             "SELECT sensor_type, field_name, value, source, created_at, "
             "strftime('%s','now') - strftime('%s', created_at) AS age "
-            "FROM sensor_readings ORDER BY id DESC LIMIT 24").fetchall()
+            "FROM sensor_readings ORDER BY id DESC LIMIT ?",
+            (limit,),
+        ).fetchall()
     return jsonify([dict(r) for r in rows])
 
 

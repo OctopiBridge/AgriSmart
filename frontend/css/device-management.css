@@ -55,8 +55,10 @@
 .dm-form label, .dm-controls > label { display: grid; gap: 6px; color: var(--color-text-muted); font-size: 0.76rem; font-weight: 600; }
 .dm-form input, .dm-form select { color: var(--color-text); font-size: 0.88rem; font-weight: 400; }
 .dm-form input.hidden { display: none; }
-.dm-form > label:nth-child(1), .dm-form > label:nth-child(2), .dm-form > label:nth-child(3), .dm-form > label:nth-child(4), .dm-form > label:nth-child(5), .dm-reading-inputs, .dm-form-error, .dm-modal-actions, .dm-type-form h3, .dm-form-row { grid-column: 1 / -1; }
+.dm-form > label, .dm-form-pair, .dm-form > .dm-reading-inputs, .dm-form-error, .dm-modal-actions, .dm-type-form h3, .dm-form-row { grid-column: 1 / -1; }
+.dm-form-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
 .dm-reading-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.dm-reading-inputs > label:only-child { grid-column: 1 / -1; }
 .dm-reading-field { min-width: 0; }
 .dm-reading-entry { display: flex; align-items: center; gap: 9px; }
 .dm-reading-entry input { min-width: 0; flex: 1; }

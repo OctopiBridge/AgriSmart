@@ -275,3 +275,313 @@
         grid-template-columns: 1fr;
     }
 }
+
+
+/* --------------------------------------------------------------------------
+   Dashboard Redesign Panels, Quick Cards & Live States
+   -------------------------------------------------------------------------- */
+.dash-hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.dash-btn.dm-btn-secondary .material-symbols-outlined {
+    color: var(--color-primary);
+}
+
+.dash-panel-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.dash-panel-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.dash-panel-head h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.dash-panel-head p {
+    margin-top: 2px;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+}
+
+.dash-link-btn {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.dash-link-btn:hover {
+    text-decoration: underline;
+}
+
+.dash-tank-box {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dash-tank-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.85rem;
+}
+
+.dash-ops-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 2px;
+}
+
+.dash-ops-pill {
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+    background: var(--color-surface-card);
+    border: 1px solid #dfe6e1;
+    border-radius: var(--radius-pill);
+    padding: 3px 10px;
+}
+
+.dash-ops-pill strong {
+    color: var(--color-text);
+}
+
+.dash-empty-item {
+    color: var(--color-text-muted);
+    font-size: 0.86rem;
+    padding: 8px 0;
+}
+
+.dash-alert-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.dash-ack-btn {
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-card);
+    color: var(--color-primary);
+    font: 600 0.76rem var(--font-body);
+    cursor: pointer;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.dash-ack-btn:hover {
+    background: var(--color-secondary-container);
+    border-color: var(--color-secondary);
+}
+
+.dash-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.dash-quick-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: inherit;
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.dash-quick-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
+    border-color: var(--color-secondary);
+}
+
+.dash-quick-card strong {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--color-text);
+}
+
+.dash-quick-card span:last-child {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.76rem;
+    color: var(--color-text-muted);
+    line-height: 1.35;
+}
+
+@media (max-width: 1023px) {
+    .dash-quick-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .dash-quick-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* --------------------------------------------------------------------------
+   Dashboard Greenery & Colorful Theme Enhancements
+   -------------------------------------------------------------------------- */
+.dash-hero-banner {
+    padding: 24px 28px;
+    border-radius: 16px;
+    background:
+        radial-gradient(circle at 92% 18%, rgba(168, 231, 197, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 12% 88%, rgba(52, 211, 153, 0.18) 0%, transparent 48%),
+        linear-gradient(135deg, #0b412c 0%, #0f5238 52%, #1b7a52 100%);
+    color: #ffffff;
+    box-shadow: 0 12px 28px rgba(15, 82, 56, 0.22);
+}
+
+.dash-hero-banner h1 {
+    color: #ffffff;
+    font-size: 1.65rem;
+}
+
+.dash-hero-banner p {
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.dash-hero-banner strong {
+    color: #a8e7c5;
+}
+
+.dash-hero-banner .dash-btn {
+    background: #16a34a;
+    border-color: #22c55e;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+.dash-hero-banner .dash-btn:hover {
+    background: #15803d;
+}
+
+.dash-hero-banner .dash-btn.dm-btn-secondary {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #ffffff;
+}
+
+.dash-hero-banner .dash-btn.dm-btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.24);
+}
+
+.dash-hero-banner .dash-btn.dm-btn-secondary .material-symbols-outlined {
+    color: #a8e7c5;
+}
+
+/* Colorful KPI cards */
+.dash-kpi-colorful .dash-kpi {
+    border-top: 4px solid var(--color-primary);
+    background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 55%);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.dash-kpi-colorful .dash-kpi:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
+}
+
+.dash-kpi-colorful .dash-kpi:nth-child(1) {
+    border-top-color: #15803d;
+    background: linear-gradient(180deg, #ecfdf3 0%, #ffffff 60%);
+}
+
+.dash-kpi-colorful .dash-kpi:nth-child(1) .dash-kpi-value {
+    color: #0f5238;
+}
+
+.dash-kpi-colorful .dash-kpi:nth-child(2) {
+    border-top-color: #0e7490;
+    background: linear-gradient(180deg, #ecfeff 0%, #ffffff 60%);
+}
+
+.dash-kpi-colorful .dash-kpi:nth-child(2) .dash-kpi-value {
+    color: #0e7490;
+}
+
+.dash-kpi-colorful .dash-kpi:nth-child(3) {
+    border-top-color: #dc2626;
+    background: linear-gradient(180deg, #fef2f2 0%, #ffffff 60%);
+}
+
+.dash-kpi-colorful .dash-kpi:nth-child(3) .dash-kpi-value {
+    color: #b91c1c;
+}
+
+.dash-kpi-colorful .dash-kpi:nth-child(4) {
+    border-top-color: #059669;
+    background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 60%);
+}
+
+.dash-kpi-colorful .dash-kpi:nth-child(4) .dash-kpi-value {
+    color: #047857;
+}
+
+/* Panels & Tank Greenery */
+.dash-panel-card {
+    border-top: 3px solid var(--color-secondary);
+}
+
+.dash-tank-box {
+    background: linear-gradient(135deg, #e8f5ee 0%, #e0f2fe 100%);
+    border: 1px solid #cce6d7;
+}
+
+.dash-meter-fill.accent-water {
+    background: linear-gradient(90deg, #0f5238 0%, #16a34a 55%, #0ea5e9 100%);
+}
+
+/* Green-tinted table header on Dashboard */
+.dash-table-green .fm-table thead th {
+    background: #e4f2e8;
+    color: #0f5238;
+    border-bottom-color: #c7e2d0;
+}
+
+.dash-table-green .fm-table tbody tr:hover td {
+    background: #f2faf5;
+}
+
+/* Colorful Quick Workspace Cards */
+.dash-quick-card {
+    border-left: 4px solid var(--color-primary);
+    background: linear-gradient(135deg, #f6fbf8 0%, #ffffff 100%);
+}
+
+.dash-quick-card:nth-child(2) {
+    border-left-color: #0e7490;
+    background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);
+}
+
+.dash-quick-card:nth-child(3) {
+    border-left-color: #8c5a3c;
+    background: linear-gradient(135deg, #fbf6f2 0%, #ffffff 100%);
+}
+
+.dash-quick-card:nth-child(4) {
+    border-left-color: #15803d;
+    background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
+}

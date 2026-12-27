@@ -56,10 +56,14 @@
             <input type="hidden" id="editingDeviceId">
             <label>Device ID<input id="deviceId" name="deviceId" required maxlength="32" autocomplete="off"></label>
             <label>Device name<input id="deviceName" name="deviceName" required maxlength="80"></label>
-            <label>Device type<select id="deviceType" name="deviceType" required></select></label>
-            <label>Field<select id="deviceField" name="deviceField" required></select></label>
-            <label>Status<select id="deviceStatus" name="deviceStatus" required></select></label>
-            <div class="dm-reading-inputs" id="deviceReadingInputs"></div>
+            <div class="dm-form-pair">
+                <label>Device type<select id="deviceType" name="deviceType" required></select></label>
+                <label>Field<select id="deviceField" name="deviceField" required></select></label>
+            </div>
+            <div class="dm-form-pair">
+                <label>Status<select id="deviceStatus" name="deviceStatus" required></select></label>
+                <div class="dm-reading-inputs" id="deviceReadingInputs"></div>
+            </div>
             <div class="dm-form-error" id="deviceFormError" role="alert"></div>
             <div class="dm-modal-actions"><button class="dash-btn dm-btn-secondary" type="button" data-close-modal>Cancel</button><button class="dash-btn" type="submit">Save device</button></div>
         </form>
