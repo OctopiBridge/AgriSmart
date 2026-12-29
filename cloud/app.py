@@ -5,7 +5,7 @@ Backend API Server (Flask)
 """
 import os
 import sqlite3
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from werkzeug.security import generate_password_hash, check_password_hash
 import db
@@ -90,8 +90,29 @@ app.register_blueprint(fields_bp)
 app.register_blueprint(thresholds_alerts_bp)
 app.register_blueprint(operations_bp)
 
+from insights import insights_bp
+app.register_blueprint(insights_bp)
+
+from sensor_mode import sensor_mode_bp
+app.register_blueprint(sensor_mode_bp)
+
 # Ensure database tables and defaults exist even when imported by WSGI/test runners.
 init_db()
+
+# Serve the web pages from the same server as the API
+@app.route('/', defaults={'path': 'login.html'})
+@app.route('/<path:path>')
+def serve_frontend(path):
+    return send_from_directory(os.path.join(BASE_DIR, 'frontend'), path)
+
+
+# First run only: add 7 days of simulated history
+conn = get_db_connection()
+fresh = conn.execute('SELECT COUNT(*) FROM sensor_readings').fetchone()[0] == 0
+conn.close()
+if fresh:
+    import seed_history
+
 
 if __name__ == '__main__':
     # Ensure required directories exist

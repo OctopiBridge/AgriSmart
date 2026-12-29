@@ -33,3 +33,5 @@ RUN
 .idea/
 *.swp
 *.swo
+
+.vscode/

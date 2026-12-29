@@ -100,7 +100,7 @@ def apply_pump_action(conn, field_match, action='toggle', mode='manual', perform
                 or f['name'].startswith(f'Field {field_match} ')):
             target = f
             break
-    if target is None and field_match in ('A', 'B', 'C', 'D') and fields:
+    if target is None and field_match in tuple('ABCDEFGHIJ') and fields:
         idx = ord(field_match) - ord('A')
         if 0 <= idx < len(fields):
             target = fields[idx]
@@ -232,3 +232,87 @@ def add_operation_history():
             (field, op_type, mode, start_time, by, notes),
         )
         return jsonify(_build_operations_payload(conn)), 201
+
+
+# ---- Lab 2 link: pass pump changes on to the fog ----
+import urllib.request
+
+FOG_URL = 'http://127.0.0.1:5000/control'
+_last_sent = {}
+
+
+@operations_bp.after_app_request
+def sync_pumps(response):
+    if request.method != 'POST' or response.status_code >= 400:
+        return response
+    with closing(get_db_connection()) as conn, conn:
+        saved = json.loads(_get_state_row(conn)['fields_json'])
+        pumps = _sync_fields_with_db(conn, saved)
+    # First four fields in order are A, B, C, D
+    for letter, pump in zip('ABCDEFGHIJ', pumps):
+        command = 'ON' if pump.get('startedAt') else 'OFF'
+        if _last_sent.get(letter) == command:
+            continue
+        body = json.dumps({'field': letter, 'command': command}).encode()
+        req = urllib.request.Request(
+            FOG_URL, body, {'Content-Type': 'application/json'}, method='PUT')
+        try:
+            with urllib.request.urlopen(req, timeout=3):
+                _last_sent[letter] = command
+        except OSError as error:
+            print('Fog not reached:', error)
+    return response
+
+
+_sent_security = {}
+
+
+@operations_bp.after_app_request
+def sync_security(response):
+    """Pass floodlight and alarm changes to the fog."""
+    if request.method != 'POST' or not request.path.startswith('/api/operations/') or response.status_code >= 400:
+        return response
+    with closing(get_db_connection()) as conn, conn:
+        row = _get_state_row(conn)
+        states = {'floodlight': bool(row['light']), 'alarm': row['alarm_status'] == 'Triggered'}
+    for name, on in states.items():
+        if _sent_security.get(name) == on:
+            continue
+        req = urllib.request.Request('http://127.0.0.1:5000/actuator', json.dumps({'name': name, 'on': on}).encode(),
+                                     {'Content-Type': 'application/json'}, method='PUT')
+        try:
+            with urllib.request.urlopen(req, timeout=3):
+                _sent_security[name] = on
+        except OSError as error:
+            print('Fog not reached:', error)
+    return response
+
+
+# ---- The tank is measured at the edge; the cloud only records it ----
+@operations_bp.route('/api/operations/tank-level', methods=['POST'])
+def tank_level():
+    level = int((request.get_json(silent=True) or {}).get('tank', 0))
+    with closing(get_db_connection()) as conn, conn:
+        fields = json.loads(_get_state_row(conn)['fields_json'])
+        if level < CUTOFF:
+            for field in fields:
+                if field.get('startedAt'):
+                    _stop_field_pump(conn, field, int(time.time() * 1000))
+        conn.execute('UPDATE operations_state SET tank = ?, fields_json = ? WHERE id = 1',
+                     (level, json.dumps(fields)))
+    return jsonify({'success': True})
+
+
+@operations_bp.after_app_request
+def sync_tank_button(response):
+    """Tell the edge when the Simulate low tank / Refill button is pressed."""
+    if request.method == 'POST' and request.path == '/api/operations/tank' and response.status_code < 400:
+        with closing(get_db_connection()) as conn:
+            low = conn.execute('SELECT tank FROM operations_state WHERE id = 1').fetchone()['tank'] < CUTOFF
+        req = urllib.request.Request('http://127.0.0.1:5000/actuator', json.dumps({'name': 'tank', 'on': low}).encode(),
+                                     {'Content-Type': 'application/json'}, method='PUT')
+        try:
+            urllib.request.urlopen(req, timeout=3).close()
+        except OSError as error:
+            print('Fog not reached:', error)
+    return response
