@@ -26,6 +26,16 @@ now = datetime.now(timezone.utc)
 conn = get_db_connection()
 with conn:
     conn.execute("DELETE FROM sensor_readings WHERE source = 'history-seed'")
+    # Make sure every field has an active motion sensor
+    fields = [r[0] for r in conn.execute('SELECT name FROM fields ORDER BY id')]
+    conn.execute("UPDATE device_types SET fields_json = ? WHERE id = 'motion'", (json.dumps(fields),))
+    for number, field in enumerate(fields, 101):
+        if not conn.execute("SELECT 1 FROM devices WHERE type_id = 'motion' AND field = ? "
+                            "AND status = 'Active'", (field,)).fetchone():
+            conn.execute("INSERT OR IGNORE INTO devices (id, name, type_id, field, status, readings_json, "
+                         "history_json, last_seen) VALUES (?, ?, 'motion', ?, 'Active', ?, '[]', ?)",
+                         (f'MO-{number}', f'{field} Motion Sensor', field,
+                          json.dumps({'motionCount': 0}), now.isoformat()))
     devices = conn.execute('SELECT d.id, d.type_id, d.field, t.readings_json '
                            'FROM devices d JOIN device_types t ON t.id = d.type_id').fetchall()
     for d in devices:

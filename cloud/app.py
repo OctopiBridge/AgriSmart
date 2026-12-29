@@ -106,6 +106,14 @@ def serve_frontend(path):
     return send_from_directory(os.path.join(BASE_DIR, 'frontend'), path)
 
 
+# First run only: add 7 days of simulated history
+conn = get_db_connection()
+fresh = conn.execute('SELECT COUNT(*) FROM sensor_readings').fetchone()[0] == 0
+conn.close()
+if fresh:
+    import seed_history
+
+
 if __name__ == '__main__':
     # Ensure required directories exist
     os.makedirs(os.path.join(BASE_DIR, 'database'), exist_ok=True)
