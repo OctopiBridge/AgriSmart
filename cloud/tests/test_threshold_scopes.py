@@ -10,10 +10,10 @@ from uuid import uuid4
 
 from flask import Flask
 
-import cloud.readings as readings
+import readings
 import thresholds_alerts
-import cloud.db as db
-from cloud.db import DEFAULT_THRESHOLDS, SAMPLE_THRESHOLD_OVERRIDES
+import db
+from db import DEFAULT_THRESHOLDS, SAMPLE_THRESHOLD_OVERRIDES
 
 
 class ThresholdScopeTests(unittest.TestCase):

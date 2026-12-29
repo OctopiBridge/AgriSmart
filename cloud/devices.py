@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 from flask import Blueprint, jsonify, request
 
-from cloud.db import get_db_connection
+from db import get_db_connection
 
 devices_bp = Blueprint('devices', __name__)
 

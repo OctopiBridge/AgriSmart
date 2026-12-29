@@ -3,7 +3,7 @@ from contextlib import closing
 
 from flask import Blueprint, jsonify, request
 
-from cloud.db import get_db_connection
+from db import get_db_connection
 
 fields_bp = Blueprint('fields', __name__)
 
