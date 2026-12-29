@@ -5,8 +5,8 @@ from uuid import uuid4
 
 from flask import Flask
 
-import readings
-from db import DEFAULT_THRESHOLDS
+import cloud.readings as readings
+from cloud.db import DEFAULT_THRESHOLDS
 
 
 class DeviceReadingStatusTests(unittest.TestCase):

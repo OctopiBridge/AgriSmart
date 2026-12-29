@@ -5,9 +5,9 @@ from datetime import datetime, timezone
 
 from flask import Blueprint, jsonify, request
 
-from db import get_db_connection
-from operations import apply_pump_action
-from thresholds_alerts import get_effective_thresholds
+from cloud.db import get_db_connection
+from cloud.operations import apply_pump_action
+from cloud.thresholds_alerts import get_effective_thresholds
 
 readings_bp = Blueprint('readings', __name__)
 

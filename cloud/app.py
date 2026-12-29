@@ -8,13 +8,13 @@ import sqlite3
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from werkzeug.security import generate_password_hash, check_password_hash
-import db
-from db import get_db_connection, init_db
-from readings import readings_bp
-from devices import devices_bp
+import cloud.db as db
+from cloud.db import get_db_connection, init_db
+from cloud.readings import readings_bp
+from cloud.devices import devices_bp
 from fields import fields_bp
-from thresholds_alerts import thresholds_alerts_bp
-from operations import operations_bp
+from cloud.thresholds_alerts import thresholds_alerts_bp
+from cloud.operations import operations_bp
 
 app = Flask(__name__)
 

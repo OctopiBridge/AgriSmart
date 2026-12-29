@@ -6,7 +6,7 @@ from datetime import datetime
 
 from flask import Blueprint, jsonify, request
 
-from db import DEFAULT_OPERATION_FIELDS, get_db_connection
+from cloud.db import DEFAULT_OPERATION_FIELDS, get_db_connection
 
 operations_bp = Blueprint('operations', __name__)
 CUTOFF = 20
