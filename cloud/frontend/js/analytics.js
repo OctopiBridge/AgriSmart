@@ -1,99 +1,71 @@
-/* Analytics page: simulated data drawn as inline SVG */
-(function () {
-    const API_BASE = (window.AGRISMART_CONFIG && window.AGRISMART_CONFIG.API_BASE_URL) || 'http://localhost:5001';
-    const $ = (id) => document.getElementById(id);
-    const GREEN = '#15803D', DARK = '#0F5238', RED = '#B91C1C', GREY = '#57534E', ORANGE = '#B45309', BLUE = '#0E7490';
-    const PALETTE = [GREEN, RED, DARK, GREY, BLUE, ORANGE];
-    let FIELDS = {};
-    let empty = false;
+const API = window.AGRISMART_CONFIG?.API_BASE_URL || 'http://localhost:5001';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+const COLORS = ['#22a35a', '#dc4c4c', '#4fa3c7', '#d9822b', '#9a8f86', '#8b6fd1'];
+let preview = false;
+const query = () => `hours=${$('range').value}&field=${encodeURIComponent($('field').value)}`;
+const svg = body => `<svg viewBox="0 0 300 120" style="width:100%">${body}</svg>`;
+const note = text => `<small>${text}</small>`;
+const key = items => note(items.map(([n, v], i) => `<span style="color:${COLORS[i % 6]}">●</span> ${esc(n)} ${v}`).join(' · '));
+const card = (title, sub, body) => `<article class="ui-card an-card"><h2>${title}</h2><p>${sub}</p>${preview || !body ? '<p>No data for this period.</p>' : body}</article>`;
+const kpi = (label, value, sub) => `<article class="ui-card an-card"><p>${label}</p><strong style="font-size:2rem">${preview ? '–' : value}</strong><br>${note(preview ? 'No data' : sub)}</article>`;
 
-    // Repeatable fake series that ends on the given value
-    const series = (end, swing, n = 12) => Array.from({ length: n }, (_, i) => +(end + Math.sin((n - 1 - i) / 2) * swing).toFixed(1));
-    const svg = (body) => `<svg viewBox="0 0 300 120" role="img">${body}</svg>`;
+function lines(series) {
+    const all = series.flat();
+    if (!all.length) return '';
+    const xs = all.map(p => p[0]), ys = all.map(p => p[1]);
+    const x0 = Math.min(...xs), dx = Math.max(...xs) - x0 || 1;
+    const y0 = Math.min(...ys), dy = Math.max(...ys) - y0 || 1;
+    const px = x => 38 + (x - x0) / dx * 258, py = y => 110 - (y - y0) / dy * 100;
+    const text = (y, v) => `<text x="0" y="${y}" font-size="9" fill="currentColor">${Math.round(v * 10) / 10}</text>`;
+    const dots = series.map((s, i) => s.map(([x, y]) => `<circle cx="${px(x)}" cy="${py(y)}" r="3" fill="${COLORS[i % 6]}"><title>${y}</title></circle>`).join('')).join('');
+    return svg(text(13, y0 + dy) + text(63, y0 + dy / 2) + text(113, y0) + dots + series.map((s, i) => `<polyline fill="none" stroke="${COLORS[i % 6]}" stroke-width="2" points="${s.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')}"/>`).join(''));
+}
+function bars(data) {
+    const entries = Object.entries(data), max = Math.max(1, ...entries.map(e => e[1])), w = 300 / entries.length;
+    if (!entries.length) return '';
+    return svg(entries.map(([n, v], i) => `<rect x="${i * w + w * .2}" y="${102 - v / max * 88}" width="${w * .6}" height="${v / max * 88}" rx="3" fill="${COLORS[i % 6]}"><title>${esc(n)}: ${v}</title></rect><text x="${i * w + w / 2}" y="${99 - v / max * 88}" font-size="8" text-anchor="middle" fill="currentColor">${v}</text>${entries.length <= 8 || i % 3 === 0 ? `<text x="${i * w + w / 2}" y="116" font-size="9" text-anchor="middle" fill="currentColor">${esc(n)}</text>` : ''}`).join(''));
+}
+function donut(data) {
+    const entries = Object.entries(data), total = entries.reduce((s, e) => s + e[1], 0);
+    if (!total) return '';
+    let offset = 0;
+    const rings = entries.map(([, v], i) => {
+        const share = v / total * 100;
+        const ring = `<circle cx="150" cy="60" r="44" fill="none" stroke="${COLORS[i % 6]}" stroke-width="14" pathLength="100" stroke-dasharray="${share} ${100 - share}" stroke-dashoffset="${-offset}"/>`;
+        offset += share;
+        return ring;
+    }).join('');
+    return svg(`${rings}<text x="150" y="66" font-size="18" text-anchor="middle" fill="currentColor">${total}</text>`) + key(entries.map(([n, v]) => [n, `(${v})`]));
+}
+const range = s => s.length ? note(`Latest ${s[s.length - 1][1]} · Min ${Math.min(...s.map(p => p[1]))} · Max ${Math.max(...s.map(p => p[1]))}`) : '';
 
-    function lines(list) {
-        const all = list.flatMap((s) => s.data);
-        const min = Math.min(...all), span = Math.max(...all) - min || 1;
-        return svg(list.map((s) => `<polyline fill="none" stroke="${s.color}" stroke-width="2" points="${s.data.map((v, i) => `${(i * 300) / (s.data.length - 1)},${110 - ((v - min) / span) * 100}`).join(' ')}"><title>${s.name}</title></polyline>`).join(''));
-    }
-    function bars(values, colors, labels) {
-        const max = Math.max(...values), step = 300 / values.length;
-        return svg(values.map((v, i) => `<rect x="${i * step + step * 0.25}" y="${100 - (v / max) * 95}" width="${step * 0.5}" height="${(v / max) * 95}" rx="2" fill="${colors[i % colors.length]}"/><text x="${i * step + step / 2}" y="115" font-size="9" text-anchor="middle">${labels[i]}</text>`).join(''));
-    }
-    function donut(parts) {
-        const total = parts.reduce((sum, p) => sum + p[1], 0);
-        let offset = 0;
-        const rings = parts.map(([name, value, color]) => {
-            const share = (value / total) * 100;
-            const ring = `<circle cx="150" cy="60" r="44" fill="none" stroke="${color}" stroke-width="14" pathLength="100" stroke-dasharray="${share} ${100 - share}" stroke-dashoffset="${-offset}"><title>${name}: ${value}</title></circle>`;
-            offset += share;
-            return ring;
-        }).join('');
-        return svg(`${rings}<text x="150" y="66" font-size="18" text-anchor="middle">${total}</text>`) +
-            `<small>${parts.map((p) => `<span style="color:${p[2]}">●</span> ${p[0]} (${p[1]})`).join(' · ')}</small>`;
-    }
-    const card = (title, sub, body) => `<article class="ui-card an-card"><h2>${title}</h2><p>${sub}</p>${empty ? '<p>No data for this period.</p>' : body}</article>`;
-    const kpi = (label, value, note) => `<article class="ui-card an-card"><p>${label}</p><strong>${empty ? '–' : value}</strong><small>${empty ? 'No data' : note}</small></article>`;
-
-    function render() {
-        const week = $('range').value === '168';
-        const picked = Object.entries(FIELDS).filter(([name]) => !$('field').value || name === $('field').value);
-        const average = picked.length ? picked.reduce((sum, [, f]) => sum + f[0], 0) / picked.length : 0;
-        const temp = [21.4, 22, 23.5, 26, 30, 32.5, 34.2, 33, 31.5, 29];
-        const period = week ? 'last 7 days' : 'last 24 hours';
-        const firstField = picked[0]?.[0] || '—';
-
-        $('kpis').innerHTML =
-            kpi('Average moisture', average.toFixed(1) + '%', 'Latest readings') +
-            kpi('Peak temperature', '34.2 °C', firstField) +
-            kpi('Estimated sunlight hours', week ? '51.8 hrs' : '7.4 hrs', 'Above 10,000 lx') +
-            kpi('Total events', week ? 34 : 9, period);
-
-        $('charts').innerHTML =
-            card('Soil moisture per field', 'Volumetric %, ' + period,
-                (picked.length ? lines(picked.map(([name, f]) => ({ name, color: f[1], data: series(f[0], week ? 7 : 2) }))) : '<p>No fields configured.</p>') +
-                `<small>${picked.map(([n, f]) => `<span style="color:${f[1]}">●</span> ${n} (${f[0]}%)`).join(' · ')}</small>`) +
-            card('Soil nutrients (NPK) and pH', 'N, P, K in mg/kg',
-                lines([{ name: 'N', color: ORANGE, data: series(142, 4) }, { name: 'P', color: GREY, data: series(38, 3) }, { name: 'K', color: DARK, data: series(186, 5) }]) +
-                '<small>N 142 · P 38 · K 186 · pH 6.4</small>') +
-            card('Air temperature (°C)', 'Canopy temperature', lines([{ name: 'Temperature', color: ORANGE, data: temp }]) + '<small>Min 21.4 °C · Max 34.2 °C</small>') +
-            card('Light intensity (lux)', 'Solar irradiance curve', lines([{ name: 'Lux', color: ORANGE, data: [6, 9, 45, 78, 98.5, 80, 40, 8] }]) + '<small>06:00 to 18:00 · Peak 98.5k lx</small>') +
-            card('Motion detections per hour', 'Perimeter and animal triggers', bars([2, 3, 1, 4, 2, 5, 3], [DARK, DARK, DARK, ORANGE], ['12', '13', '14', '15', '16', '18', '19'])) +
-            card('Latest moisture by field', 'Side-by-side comparison', picked.length ? bars(picked.map(([, f]) => f[0]), picked.map(([, f]) => f[1]), picked.map(([n, f]) => `${n}: ${f[0]}%`)) : '<p>No fields configured.</p>') +
-            card('Events by category', 'Logged alerts', donut([['Moisture and offline', 2, DARK], ['Light and temp', 3, ORANGE], ['Nutrient and motion', 4, RED]])) +
-            card('Device health', 'Registered simulated nodes', donut([['Online', 16, GREEN], ['Maintenance', 2, ORANGE], ['Offline', 1, RED], ['Inactive', 1, GREY]])) +
-            card('Irrigation duration per day', 'Runtime in minutes', bars([30, 42, 22, 50, 35, 20, 42], [BLUE], ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']));
-
-        $('exportBtn').disabled = empty;
-        $('emptyBtn').textContent = empty ? 'Show data' : 'Preview empty';
-    }
-
-    $('range').addEventListener('change', render);
-    $('field').addEventListener('change', render);
-    $('emptyBtn').addEventListener('click', () => { empty = !empty; render(); });
-    $('exportBtn').addEventListener('click', () => {
-        const rows = Object.entries(FIELDS).filter(([n]) => !$('field').value || n === $('field').value).map(([n, f]) => `${n},${f[0]}`);
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(new Blob([['field,latest_moisture_percent', ...rows].join('\n')], { type: 'text/csv' }));
-        link.download = 'analytics.csv';
-        link.click();
-        URL.revokeObjectURL(link.href);
-    });
-    (async function init() {
-        try {
-            const res = await fetch(API_BASE + '/api/fields');
-            if (res.ok) {
-                const list = await res.json();
-                const select = $('field');
-                select.replaceChildren(new Option('All fields', ''));
-                const sampleValues = [48, 26, 65, 40, 52, 35];
-                FIELDS = {};
-                list.forEach((f, idx) => {
-                    FIELDS[f.name] = [sampleValues[idx % sampleValues.length], PALETTE[idx % PALETTE.length]];
-                    select.add(new Option(f.name, f.name));
-                });
-            }
-        } catch (e) { /* keep empty if offline */ }
-        render();
-    })();
-})();
+async function load() {
+    const d = await (await fetch(`${API}/api/analytics/detail?${query()}`)).json();
+    if ($('field').options.length === 1) d.fields.forEach(n => $('field').add(new Option(n, n)));
+    const total = Object.values(d.events).reduce((a, b) => a + b, 0), st = d.statuses;
+    $('kpis').innerHTML =
+        kpi('Average moisture', `${d.average ?? '–'}%`, 'Latest readings') +
+        kpi('Peak temperature', `${d.peak?.value ?? '–'} °C`, esc(d.peak?.field ?? 'No readings')) +
+        kpi('Estimated sunlight hours', `${d.sunHours} hrs`, 'Above 10,000 lux') +
+        kpi('Total events', total, `${st.active || 0} open · ${st.acknowledged || 0} ack · ${st.resolved || 0} resolved`);
+    const n = d.nutrients, last = s => s.length ? s[s.length - 1][1] : '–';
+    const days = Object.fromEntries(Object.entries(d.irrigation).map(([k, v]) => [k.slice(5), v]));
+    $('charts').innerHTML =
+        card('Soil moisture per field', 'Volumetric %', lines(Object.values(d.moisture)) + key(Object.keys(d.moisture).map(f => [f, `(${d.latest[f]}%)`]))) +
+        card('Soil nutrients (NPK) and pH', 'N, P, K in mg/kg', lines([n.nitrogen, n.phosphorus, n.potassium]) + (n.nitrogen.length ? key([['N', last(n.nitrogen)], ['P', last(n.phosphorus)], ['K', last(n.potassium)]]) + note(` · pH ${last(n.ph)}`) : '')) +
+        card('Air temperature (°C)', 'Average across selected fields', lines([d.temperature]) + range(d.temperature)) +
+        card('Light intensity (lux)', 'Average across selected fields', lines([d.light]) + range(d.light)) +
+        card('Motion detections per hour', 'Hour of day', bars(d.motion)) +
+        card('Latest moisture by field', 'Side-by-side comparison', bars(d.latest)) +
+        card('Events by category', 'Logged alerts', donut(d.events)) +
+        card('Device health', 'Registered devices', donut(d.devices)) +
+        card('Irrigation duration per day', 'Minutes, last 7 days', bars(days));
+    $('emptyBtn').textContent = preview ? 'Show data' : 'Preview empty';
+}
+$('emptyBtn').hidden = false;
+$('emptyBtn').onclick = () => { preview = !preview; load(); };
+$('range').onchange = $('field').onchange = load;
+$('exportBtn').onclick = () => { location.href = `${API}/api/analytics/report?${query()}`; };
+load();
+setInterval(load, 10000);

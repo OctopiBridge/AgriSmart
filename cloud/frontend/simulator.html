@@ -22,7 +22,7 @@
                 <section class="ui-card sim-card">
                     <h2>1. Target and reading</h2>
                     <div class="sim-row">
-                        <label>Farm<select id="farm"><option>Agronomy Lab</option></select></label>
+                        
                         <label>Field<select id="field"></select></label>
                         <label>Device<select id="device"></select></label>
                         <label id="metricControl" hidden>Metric<select id="metric"></select></label>
@@ -38,7 +38,7 @@
 
                 <section class="ui-card sim-card">
                     <h2>2. Simulation mode</h2>
-                    <label>Mode<select id="mode"><option value="manual">Manual</option><option value="auto">Automatic</option></select></label>
+                    <label>Input source<select id="mode"><option value="manual">Manual</option><option value="auto">Edge simulator</option></select></label>
                     <label>Polling interval<select id="interval"><option value="5">5 sec</option><option value="15" selected>15 sec</option><option value="30">30 sec</option></select></label>
                     <button type="button" class="sim-btn primary" id="loopBtn">Start simulation</button>
                     <button type="button" class="sim-btn" id="resetBtn">Reset to normal</button>
@@ -118,6 +118,8 @@
 </div>
 <script src="js/config.js"></script>
 <script src="js/common.js"></script>
+<script src="js/reading-socket.js"></script>
 <script src="js/simulator.js"></script>
+<script src="js/sensor-mode.js"></script>
 </body>
 </html>

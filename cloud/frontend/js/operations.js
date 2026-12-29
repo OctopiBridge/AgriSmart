@@ -151,6 +151,10 @@
         }
     });
 
+    setInterval(async () => {
+        try { state = await api('/api/operations'); render(); } catch (e) { /* retry */ }
+    }, 5000);
+
     (async function init() {
         try {
             state = await api('/api/operations');
