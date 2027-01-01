@@ -2,6 +2,8 @@
 .app-content { display: flex; flex-direction: column; gap: 16px; }
 .an-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .an-head p, .an-card p, .an-card small { color: var(--color-text-muted); font-size: .8rem; }
+.an-status { min-height: 1.2em; color: var(--color-text-muted); font-size: .82rem; }
+.an-status.is-error { color: var(--color-status-critical); }
 .an-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .an-controls > * { font: 600 .82rem var(--font-body); padding: 8px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: #fff; cursor: pointer; }
 .an-controls .is-primary { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }

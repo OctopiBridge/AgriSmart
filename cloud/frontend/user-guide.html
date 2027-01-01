@@ -48,7 +48,7 @@
                             <li>Search by field ID, name, plants, or description, or choose the page size.</li>
                             <li>Use <strong>Add field</strong> to register a field, or the row actions to edit or delete it.</li>
                         </ol>
-                        <p class="manual-note">Field changes are saved through the backend and used by device assignment and simulator target selection. Before renaming or deleting a field, reassign its devices.</p>
+                        <p class="manual-note">Field changes are saved through the backend and used by device assignment. Before renaming or deleting a field, reassign its devices.</p>
                     </article>
 
                     <article class="ui-card manual-card">
@@ -84,18 +84,16 @@
                         <div class="manual-card-head">
                             <span class="manual-card-icon is-earth"><span class="material-symbols-outlined" aria-hidden="true">sensors</span></span>
                             <div>
-                                <h2>Sensor Simulator &amp; Thresholds</h2>
-                                <span class="manual-tag is-live">Backend Telemetry</span>
+                                <h2>Sensor Data &amp; Thresholds</h2>
+                                <span class="manual-tag is-live">Edge telemetry</span>
                             </div>
                         </div>
                         <ol>
-                            <li>Choose a registered field, device, and supported metric. Enter a value and select <strong>Send reading</strong> for a manual reading, or start automatic simulation at your chosen interval.</li>
-                            <li>Quick scenarios send a reading only when a matching <strong>Active</strong> device and supported metric are registered. The offline scenario is a preview only and sends no reading.</li>
-                            <li>In <strong>Threshold configuration</strong>, choose Default, Field Override, or Sensor Override, edit values, and save.</li>
+                            <li>Use the Dashboard's <strong>Edge sensor input</strong> selector to enable or pause readings from the Edge Simulator.</li>
+                            <li>When enabled, the Edge Simulator sends readings for registered active devices through Fog to the backend. Device-linked readings are accepted only for devices with <strong>Active</strong> status.</li>
                             <li>Threshold precedence is <strong>Default &rarr; Field Override &rarr; Sensor Override</strong>. Unspecified values inherit from the parent scope.</li>
-                            <li>Select <strong>Reset to normal</strong> to stop automatic simulation and restore the selected metric’s latest stored device reading without sending a new reading.</li>
                         </ol>
-                        <p class="manual-note"><strong>Reset thresholds</strong> restores default, field, and sensor scopes to their baseline values, removing custom overrides.</p>
+                        <p class="manual-note">Threshold evaluation and saved configurations remain available in the backend. The website no longer has a threshold editor or manual reading entry, so those actions cannot currently be performed through the UI.</p>
                     </article>
 
                     <article class="ui-card manual-card">

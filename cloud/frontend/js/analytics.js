@@ -52,7 +52,7 @@ async function load() {
     const n = d.nutrients, last = s => s.length ? s[s.length - 1][1] : '–';
     const days = Object.fromEntries(Object.entries(d.irrigation).map(([k, v]) => [k.slice(5), v]));
     $('charts').innerHTML =
-        card('Soil moisture per field', 'Volumetric %', lines(Object.values(d.moisture)) + key(Object.keys(d.moisture).map(f => [f, `(${d.latest[f]}%)`]))) +
+        card('Soil moisture per field', 'Volumetric %', lines(Object.values(d.moisture)) + (Object.keys(d.moisture).length ? key(Object.keys(d.moisture).map(f => [f, `(${d.latest[f]}%)`])) : '')) +
         card('Soil nutrients (NPK) and pH', 'N, P, K in mg/kg', lines([n.nitrogen, n.phosphorus, n.potassium]) + (n.nitrogen.length ? key([['N', last(n.nitrogen)], ['P', last(n.phosphorus)], ['K', last(n.potassium)]]) + note(` · pH ${last(n.ph)}`) : '')) +
         card('Air temperature (°C)', 'Average across selected fields', lines([d.temperature]) + range(d.temperature)) +
         card('Light intensity (lux)', 'Average across selected fields', lines([d.light]) + range(d.light)) +
@@ -63,9 +63,24 @@ async function load() {
         card('Irrigation duration per day', 'Minutes, last 7 days', bars(days));
     $('emptyBtn').textContent = preview ? 'Show data' : 'Preview empty';
 }
+
+async function safeLoad() {
+    const status = $('analyticsStatus');
+    try {
+        await load();
+        status.textContent = '';
+        status.classList.remove('is-error');
+    } catch (error) {
+        $('kpis').replaceChildren();
+        $('charts').replaceChildren();
+        status.textContent = `Analytics could not be loaded: ${error.message}`;
+        status.classList.add('is-error');
+    }
+}
+
 $('emptyBtn').hidden = false;
-$('emptyBtn').onclick = () => { preview = !preview; load(); };
-$('range').onchange = $('field').onchange = load;
+$('emptyBtn').onclick = () => { preview = !preview; safeLoad(); };
+$('range').onchange = $('field').onchange = safeLoad;
 $('exportBtn').onclick = () => { location.href = `${API}/api/analytics/report?${query()}`; };
-load();
-setInterval(load, 10000);
+safeLoad();
+setInterval(safeLoad, 10000);

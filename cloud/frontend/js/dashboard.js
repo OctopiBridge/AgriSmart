@@ -28,6 +28,54 @@ document.addEventListener('DOMContentLoaded', function () {
         return res.json();
     }
 
+    async function initEdgeInputMode() {
+        const select = $('edgeInputMode');
+        const status = $('edgeInputStatus');
+        if (!select || !status) return;
+
+        let currentMode = 'manual';
+        try {
+            const data = await getJson('/api/sensor-mode');
+            if (!['manual', 'auto'].includes(data.mode)) throw new Error('Unexpected sensor mode response');
+            currentMode = data.mode;
+            select.value = currentMode;
+            status.textContent = currentMode === 'auto'
+                ? 'Edge readings are accepted when the Edge Simulator is running.'
+                : 'Edge readings are paused.';
+        } catch (error) {
+            select.disabled = true;
+            status.textContent = `Could not load Edge input mode: ${error.message}`;
+            return;
+        }
+
+        select.addEventListener('change', async () => {
+            const requestedMode = select.value;
+            select.disabled = true;
+            status.textContent = 'Saving input mode…';
+            try {
+                const response = await fetch(`${API_BASE}/api/sensor-mode`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mode: requestedMode })
+                });
+                const data = await response.json();
+                if (!response.ok || !['manual', 'auto'].includes(data.mode)) {
+                    throw new Error(data.error || `HTTP ${response.status}`);
+                }
+                currentMode = data.mode;
+                select.value = currentMode;
+                status.textContent = currentMode === 'auto'
+                    ? 'Edge readings are accepted when the Edge Simulator is running.'
+                    : 'Edge readings are paused.';
+            } catch (error) {
+                select.value = currentMode;
+                status.textContent = `Could not save input mode: ${error.message}`;
+            } finally {
+                select.disabled = false;
+            }
+        });
+    }
+
     function formatTime(value) {
         if (!value) return '—';
         const normalized = value.includes('T') ? value : value.replace(' ', 'T') + 'Z';
@@ -314,5 +362,6 @@ document.addEventListener('DOMContentLoaded', function () {
         } catch (e) { /* ignore */ }
     });
 
+    initEdgeInputMode();
     loadDashboard();
 });

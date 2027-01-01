@@ -18,15 +18,16 @@
                 <div class="an-head">
                     <div>
                         <h1>Telemetry Analytics</h1>
-                        <p>Multi-sensor trends, field comparisons and irrigation performance (simulated data)</p>
+                        <p>Trends from stored sensor readings and operation records, including seeded demo history when available.</p>
                     </div>
                     <div class="an-controls">
-                        <select id="range" aria-label="Time range"><option value="24">Last 24 hours</option><option value="168">Last 7 days</option></select>
+                        <select id="range" aria-label="Time range"><option value="24">Last 24 hours</option><option value="168" selected>Last 7 days</option></select>
                         <select id="field" aria-label="Field"><option value="">All fields</option></select>
                         <button type="button" id="emptyBtn">Preview empty</button>
                         <button type="button" id="exportBtn" class="is-primary">Export CSV</button>
                     </div>
                 </div>
+                <p class="an-status" id="analyticsStatus" role="status" aria-live="polite"></p>
                 <div class="an-kpis" id="kpis"></div>
                 <div class="an-grid" id="charts"></div>
             </main>
