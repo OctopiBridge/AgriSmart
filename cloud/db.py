@@ -132,8 +132,6 @@ def _sample_devices():
         _make_sample_device('SM-002', 'Rice Bed Moisture B2', 'soil-moisture', 'Rice Plot', 'Active', {'moisture': 27}, 24),
         _make_sample_device('SN-003', 'Rice Nutrient Probe C3', 'soil-nutrient', 'Rice Plot', 'Maintenance', {'nitrogen': 31.2, 'phosphorus': 18.4, 'potassium': 26.7, 'ph': 6.4}, 20),
         _make_sample_device('SN-004', 'Chilli Nutrient Probe D4', 'soil-nutrient', 'Chilli Plot', 'Active', {'nitrogen': 42.1, 'phosphorus': 22.3, 'potassium': 35.8, 'ph': 6.8}, 15),
-        _make_sample_device('AT-005', 'Greenhouse Temperature E5', 'air-temperature', 'Greenhouse 1', 'Active', {'temperature': 28.4}, 30),
-        _make_sample_device('AT-006', 'Chilli Air Monitor F6', 'air-temperature', 'Chilli Plot', 'Offline', {'temperature': 31.2}, 90),
         _make_sample_device('LI-007', 'Greenhouse Light G7', 'light', 'Greenhouse 1', 'Active', {'illuminance': 1240}, 10),
         _make_sample_device('MO-008', 'North Field Motion H8', 'motion', 'North Field', 'Inactive', {'motionCount': 1}, 45),
         _make_sample_device('SM-009', 'Chilli Bed Moisture I9', 'soil-moisture', 'Chilli Plot', 'Active', {'moisture': 36}, 16),

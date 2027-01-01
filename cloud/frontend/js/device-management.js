@@ -17,8 +17,6 @@ document.addEventListener('DOMContentLoaded', () => {
         makeSample('SM-002', 'Rice Bed Moisture B2', 'soil-moisture', 'Rice Plot', 'Active', { moisture: 27 }, 24),
         makeSample('SN-003', 'Rice Nutrient Probe C3', 'soil-nutrient', 'Rice Plot', 'Maintenance', { nitrogen: 31.2, phosphorus: 18.4, potassium: 26.7, ph: 6.4 }, 20),
         makeSample('SN-004', 'Chilli Nutrient Probe D4', 'soil-nutrient', 'Chilli Plot', 'Active', { nitrogen: 42.1, phosphorus: 22.3, potassium: 35.8, ph: 6.8 }, 15),
-        makeSample('AT-005', 'Greenhouse Temperature E5', 'air-temperature', 'Greenhouse 1', 'Active', { temperature: 28.4 }, 30),
-        makeSample('AT-006', 'Chilli Air Monitor F6', 'air-temperature', 'Chilli Plot', 'Offline', { temperature: 31.2 }, 90),
         makeSample('LI-007', 'Greenhouse Light G7', 'light', 'Greenhouse 1', 'Active', { illuminance: 1240 }, 10),
         makeSample('MO-008', 'North Field Motion H8', 'motion', 'North Field', 'Inactive', { motionCount: 1 }, 45),
         makeSample('SM-009', 'Chilli Bed Moisture I9', 'soil-moisture', 'Chilli Plot', 'Active', { moisture: 36 }, 16)
@@ -122,7 +120,9 @@ function refreshFormFields(selected = '') {
         const title = document.createElement('span'); title.className = 'dm-reading-label'; title.textContent = metric.label;
         const entry = document.createElement('span'); entry.className = 'dm-reading-entry';
         const input = document.createElement('input');
-        input.type = 'number'; input.step = metric.precision ? String(1 / (10 ** metric.precision)) : '1'; input.required = true; input.dataset.readingKey = metric.key;
+        input.type = 'number'; input.step = metric.precision ? String(1 / (10 ** metric.precision)) : '1';
+        input.required = !($('editingDeviceId').value === '' && type?.id === 'soil-moisture' && metric.key === 'moisture');
+        input.dataset.readingKey = metric.key;
         if (Number.isFinite(metric.displayMin)) input.min = String(metric.displayMin);
         if (Number.isFinite(metric.displayMax)) input.max = String(metric.displayMax);
         const unit = document.createElement('span'); unit.className = 'dm-reading-unit'; unit.textContent = metric.unit?.trim() || 'Unit not configured';
@@ -389,8 +389,21 @@ function renderTypeList() {
                     if (!id || !$('deviceName').value.trim()) { error.textContent = 'Enter a device ID and name.'; return; }
                     if (!type) { error.textContent = 'Choose a configured device type.'; return; }
                     if (devices.some(item => item.id.toLowerCase() === id.toLowerCase() && item.id !== editingId)) { error.textContent = 'Device ID must be unique.'; $('deviceId').focus(); return; }
-                    const readings = Object.fromEntries([...$('deviceReadingInputs').querySelectorAll('[data-reading-key]')].map(input => [input.dataset.readingKey, Number(input.value)]));
-                    if (Object.values(readings).some(value => !Number.isFinite(value))) { error.textContent = 'Enter a valid numeric value for every configured reading.'; return; }
+                    const readings = {};
+                    for (const input of $('deviceReadingInputs').querySelectorAll('[data-reading-key]')) {
+                        const rawValue = input.value.trim();
+                        if (!rawValue) {
+                            if (input.required) {
+                                error.textContent = 'Enter a valid numeric value for every required reading.';
+                                input.focus();
+                                return;
+                            }
+                            continue;
+                        }
+                        const value = Number(rawValue);
+                        if (!Number.isFinite(value)) { error.textContent = 'Enter a valid numeric value for every configured reading.'; input.focus(); return; }
+                        readings[input.dataset.readingKey] = value;
+                    }
                     const existing = devices.find(item => item.id === editingId);
                     const payload = { id, name: $('deviceName').value.trim(), typeId: type.id, field: $('deviceField').value, status: $('deviceStatus').value, readings };
                     try {

@@ -28,10 +28,14 @@
                             <span class="material-symbols-outlined" aria-hidden="true">grass</span>
                             <span>Fields</span>
                         </a>
-                        <a href="simulator.html" class="dash-btn">
-                            <span class="material-symbols-outlined" aria-hidden="true">sensors</span>
-                            <span>Simulate reading</span>
-                        </a>
+                        <div class="dash-edge-mode">
+                            <label for="edgeInputMode">Edge sensor input</label>
+                            <select id="edgeInputMode" aria-describedby="edgeInputStatus">
+                                <option value="manual">Paused</option>
+                                <option value="auto">Enabled</option>
+                            </select>
+                            <span id="edgeInputStatus" role="status" aria-live="polite">Loading input mode…</span>
+                        </div>
                     </div>
                 </section>
 

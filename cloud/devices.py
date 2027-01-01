@@ -51,6 +51,18 @@ def _is_json_compatible_history(history):
     return True
 
 
+def _normalize_device_readings(type_id, readings):
+    """Allow a new soil-moisture device to be registered before its first reading."""
+    if type_id == 'soil-moisture' and readings is None:
+        return {}
+    if not isinstance(readings, dict):
+        return None
+    normalized = dict(readings)
+    if type_id == 'soil-moisture' and normalized.get('moisture') in (None, ''):
+        normalized.pop('moisture', None)
+    return normalized
+
+
 def _validate_readings_config(readings):
     if not isinstance(readings, list) or not readings:
         return False
@@ -256,11 +268,11 @@ def create_device():
     type_id = str(data.get('typeId', '')).strip()
     field = str(data.get('field', '')).strip()
     status = str(data.get('status', 'Active')).strip()
-    readings = data.get('readings')
+    readings = _normalize_device_readings(type_id, data.get('readings'))
 
     if not device_id or not name or not type_id or not field or status not in VALID_STATUSES:
         return jsonify({'error': 'Missing or invalid device fields'}), 400
-    if not isinstance(readings, dict):
+    if readings is None:
         return jsonify({'error': 'readings must be an object'}), 400
     if 'history' in data and not _is_json_compatible_history(data['history']):
         return jsonify({'error': 'history must be a JSON-compatible list'}), 400
@@ -291,11 +303,11 @@ def update_device(device_id):
     type_id = str(data.get('typeId', '')).strip()
     field = str(data.get('field', '')).strip()
     status = str(data.get('status', 'Active')).strip()
-    readings = data.get('readings')
+    readings = _normalize_device_readings(type_id, data.get('readings'))
 
     if not new_id or not name or not type_id or not field or status not in VALID_STATUSES:
         return jsonify({'error': 'Missing or invalid device fields'}), 400
-    if not isinstance(readings, dict):
+    if readings is None:
         return jsonify({'error': 'readings must be an object'}), 400
     if 'history' in data and not _is_json_compatible_history(data['history']):
         return jsonify({'error': 'history must be a JSON-compatible list'}), 400
